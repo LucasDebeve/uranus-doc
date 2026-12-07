@@ -13,21 +13,6 @@
   color: var(--ifm-color-emphasis-800);
 }
 
-.print {
-  padding: 0.45rem 1rem;
-  border: 1.5px solid var(--ifm-color-primary);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ifm-color-primary);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.print:hover {
-  background: var(--uranus-primary-soft);
-}
-
 .section {
   margin-top: 2rem;
   padding-top: 0.25rem;
@@ -64,7 +49,8 @@
     display: none;
   }
 
-  .section {
-    break-inside: avoid-page;
+  /* Une section peut dépasser une page : on évite seulement de laisser son titre seul en bas de page. */
+  .sectionTitle {
+    break-after: avoid;
   }
 }

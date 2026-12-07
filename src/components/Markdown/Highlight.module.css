@@ -1,0 +1,25 @@
+/*
+ * Trait de feutre sur le bas du texte : un fond uni limité en hauteur, répété sur chaque ligne.
+ * - Pas de dégradé à arrêt net (`transparent 60%, couleur 60%`) : mal placé et mal rendu dans les PDF.
+ * - Pas de soulignement épais (`text-decoration`) : dans une sélection, le navigateur le repeint
+ *   de la couleur du texte sélectionné, ce qui rend le texte illisible.
+ */
+.highlight {
+  background-image: linear-gradient(var(--highlight-color), var(--highlight-color));
+  background-repeat: no-repeat;
+  background-size: 100% 0.55em;
+  background-position: 0 calc(100% - 0.12em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Texte sélectionné : la sélection garde la teinte du surlignage, assombrie (thème clair) ou éclaircie
+   (thème sombre) pour que le texte de la sélection reste lisible (réglages dans src/css/custom.css). */
+.highlight::selection,
+.highlight *::selection {
+  background-color: color-mix(
+    in oklab,
+    var(--highlight-color) var(--uranus-selection-mark-strength),
+    var(--uranus-selection-mark-base)
+  );
+}

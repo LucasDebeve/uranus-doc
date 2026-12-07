@@ -1,0 +1,23 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border: 1.5px solid var(--ifm-color-primary);
+  border-radius: 999px;
+  color: var(--ifm-color-primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.button:hover {
+  background: var(--uranus-primary-soft);
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+}
+
+@media print {
+  .button {
+    display: none;
+  }
+}

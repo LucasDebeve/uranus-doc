@@ -4,3 +4,5 @@ packages:
 allowBuilds:
   core-js: false
   fsevents: true
+  # Télécharge le Chromium utilisé pour générer les PDF des cours (src/plugins/pdf-export).
+  puppeteer: true

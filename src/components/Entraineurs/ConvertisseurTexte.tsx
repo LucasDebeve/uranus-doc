@@ -35,7 +35,7 @@ export default function ConvertisseurTexte({initial = 'Élève : « ça marche !
   };
 
   return (
-    <section className={clsx(s.trainer, t.tool)} aria-label="Convertisseur d’encodages">
+    <section className={clsx(s.trainer, t.tool)} aria-label="Convertisseur d’encodages" data-pdf="masquer">
       <header className={s.header}>
         <p className={s.kicker}>Outil</p>
         <h3 className={s.title}>Convertisseur d’encodages</h3>

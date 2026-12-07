@@ -112,7 +112,7 @@ export const QCM: React.FC<QCMProps> = ({
     const showExplanation = isRight || revealed;
 
     return (
-        <div className={clsx(styles.container, isFun ? styles.ludique : styles.serieux)}>
+        <div className={clsx(styles.container, isFun ? styles.ludique : styles.serieux)} data-pdf="masquer">
             <div className={styles.header}>
                 <p className={styles.title}>
                     {question}

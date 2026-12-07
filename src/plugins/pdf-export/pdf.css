@@ -1,0 +1,92 @@
+/*
+ * Mise en page des PDF de cours.
+ *
+ * Ajoutée par le générateur (render.ts) en plus des styles du site, en mode « impression » :
+ * les règles @media print existantes (corrections dépliées, décor saisonnier masqué…) s'appliquent aussi.
+ * Ce fichier n'est jamais chargé sur le site lui-même.
+ */
+
+/* ===== Polices =====
+ * Space Grotesk est une police « variable » : Chrome l'intègre au PDF sous une forme dégradée (Type 3),
+ * mal rendue par certains lecteurs. Les titres du PDF utilisent donc la police du texte, en gras. */
+:root {
+  --ifm-heading-font-family: 'Atkinson Hyperlegible', system-ui, sans-serif !important;
+  /* Taille du texte courant ; titres, encadrés et code suivent en proportion (ils sont en rem / em). */
+  --ifm-font-size-base: 16px !important;
+}
+
+/* ===== Ce qui n'a pas sa place sur papier ===== */
+.navbar,
+.footer,
+.theme-doc-sidebar-container,
+.theme-doc-toc-desktop,
+.theme-doc-toc-mobile,
+.theme-doc-breadcrumbs,
+.theme-doc-version-banner,
+.theme-doc-version-badge,
+.theme-doc-footer,
+.pagination-nav,
+.theme-back-to-top-button,
+.theme-code-block button,
+[data-pdf='masquer'] {
+  display: none !important;
+}
+
+/* Corrections retirées si l'option `corrections: false` est choisie. */
+html[data-pdf-corrections='masquer'] details[data-type='correction'] {
+  display: none !important;
+}
+
+/* ===== Le contenu occupe toute la largeur de la page ===== */
+.main-wrapper .container {
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.main-wrapper .row {
+  margin: 0 !important;
+}
+
+.main-wrapper .col {
+  max-width: 100% !important;
+  flex: 1 0 100% !important;
+  padding: 0 !important;
+}
+
+main {
+  padding: 0 !important;
+}
+
+html,
+body {
+  background: #fff !important;
+}
+
+/* ===== Coupures de page ===== */
+h1,
+h2,
+h3,
+h4 {
+  break-after: avoid;
+}
+
+pre,
+figure,
+img,
+tr,
+.katex-display,
+[data-type] > p:first-child {
+  break-inside: avoid;
+}
+
+/* Le code trop long revient à la ligne au lieu d'être coupé au bord de la page. */
+pre,
+pre code {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  overflow: visible !important;
+}

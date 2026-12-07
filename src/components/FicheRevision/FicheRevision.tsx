@@ -1,6 +1,7 @@
 import React, {Children, isValidElement, type ComponentType, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import {useActiveVersion, useDoc} from '@docusaurus/plugin-content-docs/client';
+import PdfDownload from '@site/src/components/PdfDownload';
 import styles from './styles.module.css';
 
 /** Types d'encadrés repris dans la fiche, dans l'ordre d'affichage. */
@@ -79,9 +80,7 @@ export default function FicheRevision(): ReactNode {
           Cette fiche rassemble automatiquement les encadrés <strong>À retenir</strong> et <strong>Vocabulaire</strong> de chaque
           page du chapitre. Elle se met à jour toute seule quand le cours change.
         </p>
-        <button type="button" className={styles.print} onClick={() => window.print()}>
-          Imprimer la fiche
-        </button>
+        <PdfDownload label="Télécharger la fiche en PDF" />
       </div>
 
       {entries.map((entry) => {

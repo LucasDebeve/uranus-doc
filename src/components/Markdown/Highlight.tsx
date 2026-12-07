@@ -1,23 +1,26 @@
-import React, { ReactNode } from 'react';
+import React, {type CSSProperties, type ReactNode} from 'react';
+import styles from './Highlight.module.css';
 
-export default function Highlight ({ children, color = 'yellow' }: {children: ReactNode, color: string}) {
-    const highlightColors = {
-        yellow: 'var(--highlight-color-yellow)',
-        orange: 'var(--highlight-color-orange)',
-        red: 'var(--highlight-color-red)',
-        green: 'var(--highlight-color-green)',
-        blue: 'var(--highlight-color-blue)',
-    };
-
-    const selectedColor = highlightColors[color] || color;
-
-    return ( 
-        <span
-            style={{
-                background: `linear-gradient(180deg, transparent 60%, ${selectedColor} 60%)`, 
-            }}
-        >
-            {children}
-        </span>
-    )
+const COLORS = {
+  yellow: 'var(--highlight-color-yellow)',
+  orange: 'var(--highlight-color-orange)',
+  red: 'var(--highlight-color-red)',
+  green: 'var(--highlight-color-green)',
+  blue: 'var(--highlight-color-blue)',
 };
+
+type Props = {
+  children: ReactNode;
+  /** Une couleur du thème (`yellow`, `orange`, `red`, `green`, `blue`) ou n'importe quelle couleur CSS. */
+  color?: keyof typeof COLORS | (string & {});
+};
+
+/** Texte surligné au feutre : `<Highlight color="red">important</Highlight>`. */
+export default function Highlight({children, color = 'yellow'}: Props): ReactNode {
+  const value = COLORS[color as keyof typeof COLORS] ?? color;
+  return (
+    <span className={styles.highlight} style={{'--highlight-color': value} as CSSProperties}>
+      {children}
+    </span>
+  );
+}

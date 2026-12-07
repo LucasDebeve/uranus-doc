@@ -120,6 +120,17 @@ const config: Config = {
     'docusaurus-plugin-image-zoom',
     // Applique les réglages d'accessibilité avant le premier affichage (pas de flash).
     './src/plugins/a11y-preferences.ts',
+    // Chaque cours de l'année en cours est aussi exporté en PDF au build (bouton « Télécharger en PDF »).
+    // Réglages et fonctionnement : src/plugins/pdf-export/index.ts.
+    [
+      './src/plugins/pdf-export/index.ts',
+      {
+        versions: ['current'],
+        // Calendriers de l'année : leur contenu change chaque jour.
+        exclude: [/\/progression\/?$/],
+        corrections: true,
+      },
+    ],
     [
       '@docusaurus/plugin-client-redirects',
       {

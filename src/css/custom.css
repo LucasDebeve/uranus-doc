@@ -84,6 +84,29 @@ html[data-theme='dark'] {
   --highlight-color-blue: #3a4249;
 }
 
+/* ===== Sélection de texte =====
+ * Couleur principale du thème + son texte associé : au moins 5,6:1 dans tous les modes
+ * (clair, sombre, contraste renforcé), et une couleur opaque qui se voit sur tous les fonds de la page.
+ * La sélection dans un surlignage (<Highlight>) est réglée dans src/components/Markdown/Highlight.module.css. */
+:root {
+  --uranus-selection-bg: var(--ifm-color-primary);
+  --uranus-selection-text: var(--uranus-on-primary);
+  /* Fond d'un <Highlight> sélectionné : sa couleur assombrie (thème clair) ou éclaircie (thème sombre),
+     pour que le texte de la sélection reste lisible par-dessus. */
+  --uranus-selection-mark-base: var(--uranus-night);
+  --uranus-selection-mark-strength: 35%;
+}
+
+html[data-theme='dark'] {
+  --uranus-selection-mark-base: #ffffff;
+  --uranus-selection-mark-strength: 30%;
+}
+
+::selection {
+  color: var(--uranus-selection-text);
+  background-color: var(--uranus-selection-bg);
+}
+
 /* ===== Typographie ===== */
 h1,
 h2,

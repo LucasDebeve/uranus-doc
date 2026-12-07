@@ -68,6 +68,16 @@ Pour créer un nouvel entraîneur, partir de `core/Entraineur.tsx` : il gère la
 
 Un fichier `fiche.mdx` contenant `<FicheRevision />` dans le dossier d'un chapitre affiche automatiquement tous les encadrés `:::retenir` et `:::vocabulaire` des pages de ce dossier (exemple : `docs/nsi/premiere/representation-donnees/fiche.mdx`).
 
+## Cours en PDF
+
+Au `pnpm build`, chaque cours de l'année en cours est aussi enregistré en PDF à côté de sa page (`…/booleens/` → `…/booleens.pdf`), et un bouton « Télécharger en PDF » apparaît en haut du cours. Les PDF sont générés par un Chromium sans fenêtre (Puppeteer), sans boîte d'impression. Le code est dans `src/plugins/pdf-export/`.
+
+- **Exclure une page** : `pdf: false` dans son front matter, ou l'option `exclude` du plugin dans `docusaurus.config.ts` (les calendriers sont exclus).
+- **Retirer les corrections des PDF** : option `corrections: false`.
+- **Masquer un élément dans le PDF** : lui ajouter `data-pdf="masquer"` (déjà fait pour les entraîneurs, le QCM et « Signaler une erreur »).
+- **Changer la mise en page** (marges, coupures, éléments masqués) : `src/plugins/pdf-export/pdf.css` ; format, en-tête et pied de page : `render.ts`.
+- **Construire sans les PDF** (plus rapide) : `PDF_EXPORT=false pnpm build`. En développement (`pnpm start`), aucun PDF n'est généré et le bouton n'apparaît pas.
+
 ## Signaler une erreur
 
 Le lien en bas de chaque cours ouvre un ticket GitHub pré-rempli. Pour utiliser un autre moyen (formulaire, ENT…), modifier `src/config/feedback.ts`.

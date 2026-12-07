@@ -116,7 +116,7 @@ export default function Entraineur<Q, A>({
   const ready = question !== null && answer !== null;
 
   return (
-    <section className={clsx(styles.trainer, className)} aria-labelledby={titleId} onKeyDown={onKeyDown}>
+    <section className={clsx(styles.trainer, className)} aria-labelledby={titleId} onKeyDown={onKeyDown} data-pdf="masquer">
       <header className={styles.header}>
         <p className={styles.kicker}>Entraînement</p>
         <h3 className={styles.title} id={titleId}>

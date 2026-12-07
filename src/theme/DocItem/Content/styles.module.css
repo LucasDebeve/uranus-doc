@@ -1,0 +1,10 @@
+/* Rangée d'actions au-dessus du titre ; vide (et invisible) quand le cours n'a pas de PDF. */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.actions:empty {
+  display: none;
+}

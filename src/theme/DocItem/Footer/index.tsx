@@ -19,7 +19,7 @@ export default function FooterWrapper(props: Props): ReactNode {
   return (
     <>
       <Footer {...props} />
-      <aside className={styles.report} aria-label="Signaler une erreur">
+      <aside className={styles.report} aria-label="Signaler une erreur" data-pdf="masquer">
         <p className={styles.text}>
           Une faute, une erreur, un passage pas clair ?
         </p>
