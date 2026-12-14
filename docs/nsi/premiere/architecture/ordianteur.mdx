@@ -1,11 +1,11 @@
 ---
 id: ordinateurs
 description: Qu'est-ce qu'un ordinateur
-slug: /ordinateurs
 sidebar_position: 1
 ---
 
 import Highlight from '@site/src/components/Markdown/Highlight';
+import Figure from '@site/src/components/Markdown/Figure';
 
 # Qu'est-ce qu'un ordinateur ?
 
@@ -23,51 +23,142 @@ Pour cela il dispose :
 - <Highlight>d’une mémoire interne</Highlight> : contenant les programmes (les instructions) et les données
 
 
-![Architecture de Von Neumann](images/von-neumann.png)
+<Figure
+  src={require('./images/von-neumann.png').default}
+  legende="L'architecture de Von Neumann"
+  largeur={600}
+/>
 
 C'est le modèle de Von Neumann.
 
-## Schéma de composition d'une carte mère.
+## Schéma de composition d'une carte mère
 
-Mémoire RAM : Mémoire vive : Random Access Memory
+La **carte mère** est le circuit imprimé principal de l'ordinateur : tous les composants y sont reliés et communiquent par son intermédiaire.
 
-Disque dur : mémoire de masse, mémoire morte
+| Composant | Rôle |
+| --- | --- |
+| **Processeur** (CPU) | Exécute les instructions des programmes. |
+| **Mémoire RAM** | Mémoire vive : conserve les programmes et les données en cours d'utilisation. |
+| **Disque dur** | Mémoire de masse : conserve les fichiers, même lorsque l'ordinateur est éteint. |
+| **Processeur graphique intégré** | Second processeur, dédié uniquement à l'affichage vidéo. |
+| **Interfaces** | Permettent de brancher les périphériques (clavier, souris, écran…). |
+| **Emplacements d'extension** | Accueillent les cartes filles. |
 
-Processeur
+:::vocabulaire
 
-Processeur graphique intégré : autre processeur déduit uniquement à l'affichage vidéo
+- **RAM** (*Random Access Memory*) : mémoire vive, dont le contenu est effacé lorsqu'on éteint l'ordinateur.
+- **Mémoire de masse** : mémoire de grande capacité, qui conserve les données sans alimentation électrique.
+- **Carte fille** : carte électronique que l'on branche sur la carte mère pour ajouter une fonctionnalité (carte graphique, carte son…).
 
-Les interfaces : 
+:::
 
-Emplacements pour les cartes filles.
+## Histoire des machines
 
-## Histoires des machines
+### Vers 40 000 av. J.-C. : l'os de Lebombo
 
-40000 av J-C : Os de Lebombo
-1ère mémoire + aide à compter et calculer.
+Un os portant des entailles : il sert de première mémoire et aide à compter et à calculer.
 
-4000 av J-C : les calculi (mésopotamie)
-- Petit cône = 1
-- Petite bille = 10
-- Grand cône = 60
-- Grand cône percé = 600
-- Grosse bille = 3600
-- Grosse bille percée = 36000
+<Figure
+  src="https://i.redd.it/buihzxcnbohb1.png"
+  legende="L'os de Lebombo et ses entailles"
+  largeur={400}
+/>
 
-Calcul vient de caillou.
+### Vers 4 000 av. J.-C. : les *calculi* (Mésopotamie)
+
+Des petits objets d'argile représentent chacun une quantité :
+
+| Objet | Valeur |
+| --- | ---: |
+| Petit cône | 1 |
+| Petite bille | 10 |
+| Grand cône | 60 |
+| Grand cône percé | 600 |
+| Grosse bille | 3 600 |
+| Grosse bille percée | 36 000 |
+
+<Figure
+  src="https://alecoledescribes.wordpress.com/wp-content/uploads/2013/05/calculi.png"
+  legende="Les calculi mésopotamiens"
+  largeur={450}
+/>
+
+:::info Le saviez-vous ?
+
+Le mot « calcul » vient du latin *calculus*, qui signifie « caillou ».
+
+:::
+
+### IIe siècle av. J.-C. : la machine d'Anticythère
+
+C'est la première trace connue d'engrenages. Sa conception est parfois attribuée à l'école d'Archimède.
 
 
-1er siècle : abaque romain portable
+<Figure
+  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdwHiEdlFHiZ9OjZZzZaumc6LfEYevdQtBCIeWXU2IQQ&s=10"
+  legende="La machine d'Anticythère"
+  largeur={400}
+/>
 
-13ème siècle : boulier chinois. 
-Soroban
-![boulier chinois](images/boulier-chinois.png)
+### Ier siècle : l'abaque romain portable
 
-2ème siècle : machine d’Anticythère
-Premiere trace d'engrenage.
-Archimède.
+Une version de poche de l'abaque, pour calculer en déplaçant des jetons.
+
+<Figure
+  src="https://medaillesetantiques.bnf.fr/ws/catalogue/app/file/download/bronze.1925.jpg?key=32B88Dc9wlxpzysvdcefi6DRpy6x5aj9W&thumbw=800&thumbh=800"
+  legende="Un abaque romain portable"
+  largeur={400}
+/>
+
+### XIIIe siècle : le boulier chinois
+
+Appelé *suanpan* en Chine, il a inspiré le *soroban* japonais.
+
+<Figure
+  src={require('./images/boulier-chinois.png').default}
+  legende="Un boulier chinois (suanpan)"
+  largeur={450}
+/>
+
+### XIIIe siècle : l'horlogerie
+
+L'invention des engrenages permet de construire des horloges mécaniques, notamment des horloges astronomiques.
+
+<Figure
+  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQN-Smz4bBPq5sGd43UgKm0McLa3SUNkmzUG-Jk4hMBBw&s=10"
+  legende="L'horloge astronomique de Prague"
+  largeur={350}
+/>
+
+### 1642 : la Pascaline
+
+Blaise Pascal, à 19 ans, conçoit une machine à calculer mécanique capable d'additionner et de soustraire. Des roues dentées reportent automatiquement les retenues.
+
+### 1834 : la machine analytique de Babbage
+
+Charles Babbage imagine la première machine **programmable**, avec une unité de calcul et une mémoire. Elle ne sera jamais achevée. En 1843, Ada Lovelace publie pour elle ce qui est considéré comme le premier programme informatique.
 
 
-13ème siècle : horlogerie : horloge astronomique notamment.
--> grâce à l'invention des engrenages
+<Figure
+src="https://upload.wikimedia.org/wikipedia/commons/a/ac/AnalyticalMachine_Babbage_London.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+legende="Prototype (1871) non terminé de la machine analytique de Babbage"
+largeur={350}
+/>
+
+<Figure
+src="https://upload.wikimedia.org/wikipedia/commons/0/0d/PunchedCardsAnalyticalEngine.jpg?utm_source=fr.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+legende="Les cartes utilisées par Babbage pour sa machine analytique"
+largeur={150}
+/>
+
+
+### 1945 : l'ENIAC et le modèle de Von Neumann
+
+L'ENIAC, achevé en 1945 aux États-Unis, est l'un des premiers ordinateurs entièrement électroniques. La même année, John von Neumann décrit une architecture où les programmes sont enregistrés en mémoire avec les données : c'est le modèle présenté au début de ce cours.
+
+<Figure
+src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQT4zENV_t2VRz5iiAHC6ZOedWANDxwP2xptk0oCRIlgg&s=10"
+legende="L'ENIAC"
+largeur={400}
+/>
 

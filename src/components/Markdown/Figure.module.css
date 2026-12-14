@@ -1,0 +1,30 @@
+.figure {
+  margin: 0 0 var(--ifm-paragraph-margin-bottom);
+  text-align: center;
+  break-inside: avoid;
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.legende {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.coteACote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.coteACote > .figure {
+  flex: 1 1 250px;
+}
