@@ -115,15 +115,25 @@
   background: transparent;
 }
 
-/* ===== Mois ===== */
-.month {
+/* ===== Périodes ===== */
+.period {
   margin-top: 1.75rem;
 }
 
-.monthTitle {
+.periodTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
   margin-bottom: 0.5rem;
   font-size: 1.2rem;
-  text-transform: capitalize;
+}
+
+.periodDates {
+  color: var(--ifm-color-emphasis-700);
+  font-family: var(--ifm-font-family-base);
+  font-size: 0.95rem;
+  font-weight: 400;
 }
 
 .list {

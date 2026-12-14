@@ -3,6 +3,7 @@ import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import sidebarItemsGenerator from './sidebarItemsGenerator';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -11,12 +12,12 @@ import rehypeKatex from 'rehype-katex';
  * À la rentrée : `pnpm docusaurus docs:version <année en cours>`, puis mettre à jour ces deux constantes
  * et la liste `versions` plus bas.
  */
-const CURRENT_YEAR = '2025-2026';
+const CURRENT_YEAR = '2026-2027';
 const ARCHIVE_YEAR = '2024-2025';
 
 const config: Config = {
   title: 'Uranus',
-  tagline: 'Les cours de SNT et de NSI, en orbite toute l\'année.',
+  tagline: 'Les cours de SNT et de NSI, en ligne toute l\'année.',
   favicon: 'img/favicon.svg',
 
   // Set the production url of your site here
@@ -53,6 +54,8 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
+          // Pages d'index des dossiers : adresse = chemin du dossier (voir sidebarItemsGenerator.ts).
+          sidebarItemsGenerator,
           remarkPlugins: [remarkMath],
           // Encadrés de cours (:::objectifs, :::exercice…) en plus des types de Docusaurus.
           // Leur rendu est dans src/components/Encadres et src/theme/Admonition/Types.tsx.

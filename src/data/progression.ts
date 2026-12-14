@@ -9,10 +9,12 @@
  *   - from  : date de début (AAAA-MM-JJ) ; pour une évaluation, c'est sa date
  *   - to    : date de fin (facultatif, même jour que `from` si absent)
  *   - kind  : 'chapitre' | 'projet' | 'evaluation' | 'vacances'
- *   - doc   : identifiant de la page de cours à lier (chemin dans docs/, sans extension), facultatif
+ *   - doc   : page de cours à lier (chemin dans docs/, sans extension), facultatif.
+ *             Pour lier un dossier (sa page d'index), donner son chemin dans docs/.
  *   - note  : précision affichée sous le titre (facultatif)
  *
  * L'état « Vu / En cours / À venir » est calculé automatiquement à partir de la date du jour.
+ * Les vacances découpent l'année en périodes : chaque ligne est rangée dans la période où elle commence.
  */
 
 export type ProgressionKind = 'chapitre' | 'projet' | 'evaluation' | 'vacances';
@@ -34,10 +36,13 @@ export type Progression = {
   entries: ProgressionEntry[];
 };
 
-/** Vacances communes à toutes les zones ; ajoutez celles d'hiver et de printemps de votre zone. */
+/** Vacances de la zone de l'établissement : elles délimitent les périodes affichées. */
 const VACANCES: ProgressionEntry[] = [
   {title: 'Vacances de la Toussaint', from: '2026-10-17', to: '2026-11-01', kind: 'vacances'},
   {title: 'Vacances de Noël', from: '2026-12-19', to: '2027-01-03', kind: 'vacances'},
+  {title: 'Vacances d’hiver', from: '2027-02-20', to: '2027-03-07', kind: 'vacances'},
+  {title: 'Vacances de printemps', from: '2027-04-17', to: '2027-05-02', kind: 'vacances'},
+  {title: 'Vacances d’été', from: '2027-07-03', to: '2027-08-31', kind: 'vacances'},
 ];
 
 export const PROGRESSIONS: Record<ProgressionLevel, Progression> = {
@@ -61,40 +66,48 @@ export const PROGRESSIONS: Record<ProgressionLevel, Progression> = {
   },
 
   nsiPremiere: {
-    label: 'NSI — Première',
+    label: 'Première NSI',
     schoolYear: '2026-2027',
     entries: [
-      // Période 1
+      // Période 1 (1er sept. → 16 oct.)
       {title: 'Règles de classe', from: '2026-09-01', to: '2026-09-04', kind: 'chapitre', doc: 'nsi/premiere/regles-classe'},
-      {title: 'Numération: entier en base b', from: '2026-09-07', to: '2026-09-18', kind: 'chapitre', doc: 'nsi/premiere/representation-donnees/numeration/objectifs'},
-      {title: 'Python : variables, opérateurs et fonctions', from: '2026-09-21', to: '2026-10-02', kind: 'chapitre'},
-      {title: 'TP compétences : tracés mathématiques', from: '2026-10-02', kind: 'evaluation'},
-      {title: 'Les entiers relatifs', from: '2026-10-05', to: '2026-10-09', kind: 'chapitre'},
-      {title: 'Valeurs Booléennes et conditions', from: '2026-10-12', to: '2026-10-16', kind: 'chapitre'},
-      
-      // Période 2
-      {title: 'Boucles, tableaux et p-uplets (Spécification)', from: '2026-11-02', to: '2026-11-20', kind: 'chapitre'},
-      {title: 'Architecture et système d’exploitation', from: '2026-11-23', to: '2026-11-27', kind: 'chapitre'}, 
+      {title: 'Numération: entier en base b', from: '2026-09-07', to: '2026-10-02', kind: 'chapitre', doc: 'nsi/premiere/representation-donnees/numeration/objectifs'},
+      {title: 'Python : variables, opérateurs et fonctions', from: '2026-09-07', to: '2026-10-02', kind: 'chapitre', doc: 'nsi/premiere/python/variables-op-fonctions'},
+      {title: 'Python : conditions et boucles', from: '2026-10-05', to: '2026-10-09', kind: 'chapitre'},
+      {title: 'TP compétences : tracés mathématiques', from: '2026-10-09', kind: 'evaluation'},
+      {title: 'Architecture materielle : montage de PC ?', from: '2026-10-12', to: '2026-10-16', kind: 'chapitre', doc: 'nsi/premiere/architecture/ordinateurs'},
+      // fiche de révision sur la numération des entiers positifs 
+        // ou sur les boucles et conditions
+
+      // Période 2 (2 nov. → 18 déc.)
+      {title: 'Les entiers relatifs', from: '2026-11-02', to: '2026-11-06', kind: 'chapitre'},
+      {title: 'Séquences (tableaux, p-uplets), spécification et tests : PUZZLE', from: '2026-11-09', to: '2026-11-18', kind: 'chapitre'},
+      {title: 'Système d’exploitation', from: '2026-11-18', to: '2026-11-27', kind: 'chapitre'}, 
       {title: 'TP compétences : embouteillage fantôme', from: '2026-11-27', kind: 'evaluation'},
-      {title: 'Réseaux : adresses IP, masques, paquets, protocoles', from: '2026-11-30', to: '2026-12-18', kind: 'chapitre'},
-      {title: 'TP compétences : LAN', from: '2026-12-18', kind: 'evaluation'},
-      
-      // Période 3
-      {title: 'Plan de travail 1 : flottants, texte, tableaux en compréhension', from: '2027-01-04', to: '2027-01-22', kind: 'chapitre'},
+      {title: 'Réseaux : adresses IP, masques, paquets, protocoles', from: '2026-12-01', to: '2026-12-11', kind: 'chapitre'},
+      {title: 'TP compétences : LAN', from: '2026-12-11', kind: 'evaluation'},
+      {title: 'Projet 1 : jeu en mode texte (tableaux, boucles, fonctions spécifiées)', from: '2026-12-14', to: '2026-12-18', kind: 'projet'},
+      // joyeuses fêtes <3
+
+      // Période 3  (4 janv. → 19 févr.)
+      {title: 'Plan de travail : flottants, texte, tableaux en compréhension, bibliothèques', from: '2027-01-04', to: '2027-01-22', kind: 'chapitre'},
       {title: 'TP compétences : Ariane 5', from: '2027-01-22', kind: 'evaluation'},
-      {title: 'Parcours séquentiels de tableaux', from: '2027-01-25', to: '2027-02-05', kind: 'chapitre'},
+      {title: 'Algorithmes 1/3 : Parcours séquentiels et recherche dichotomique', from: '2027-01-25', to: '2027-02-05', kind: 'chapitre'},   
       {title: 'TP compétences : embouteillage fantôme', from: '2027-02-05', kind: 'evaluation'},
       {title: 'Tris par sélection et par insertion', from: '2027-02-08', to: '2027-02-19', kind: 'chapitre'},
-      
-      // Période 4
-      {title: 'Dictionnaires, tables CSV, tri et fusion', from: '2027-02-22', to: '2027-03-12', kind: 'chapitre'},
+      // cartes mentales sur les tris sélection et insertion.
+
+      // Période 4 (8 mars → 16 avr.)
+      {title: 'Plan de travail : Dictionnaires, tables CSV, tri et fusion', from: '2027-03-08', to: '2027-03-26', kind: 'chapitre'},
       {title: 'TP compétences : données ouvertes', from: '2027-03-12', kind: 'evaluation'},
-      {title: 'Plan de travail 2 : Web (événements, interaction), client-serveur et formulaires', from: '2027-03-15', to: '2027-04-02', kind: 'chapitre'},
-      {title: 'Algorithmes : dichotomie, k plus proches et gloutons', from: '2027-04-05', to: '2027-04-30', kind: 'chapitre'},
+      {title: 'Projet 2 Algorithmes 2/3 : algorithmes gloutons', from: '2027-03-30', to: '2027-04-02', kind: 'projet'},
+      {title: 'Web, partie guidée : HTML, CSS, événements, interaction, client-serveur', from: '2027-04-05', to: '2027-04-16', kind: 'chapitre'}, 
+      // devoir de remobilisation de la période
 
       // Période 5
-      {title: 'Projet d’IHM (retour sur fonctions, tableaux 2D, tests)', from: '2027-05-03', to: '2027-05-21', kind: 'chapitre'},
-      
+      {title: 'Projet 3, phase 1 : cahier des charges, maquette du site et formulaire (plan de travail Web : GET/POST, client-serveur, HTTPS)', from: '2027-05-03', to: '2027-05-14', kind: 'projet'},
+      {title: 'Algorithmes 3/3 : k plus proches voisins, retour sur dichotomie et algos gloutons', from: '2027-05-18', to: '2027-05-21', kind: 'chapitre'},
+      {title: 'Projet 3, phase 2 : intégration du kNN, tests, soutenance', from: '2027-05-24', to: '2027-06-25', kind: 'projet'},
       ...VACANCES,
     ],
   },

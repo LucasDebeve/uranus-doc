@@ -8,6 +8,7 @@ import {
   type ProgressionKind,
   type ProgressionLevel,
 } from '@site/src/data/progression';
+import {splitIntoPeriods} from './periods';
 import styles from './styles.module.css';
 
 type Status = 'past' | 'current' | 'upcoming';
@@ -30,7 +31,6 @@ const DAY = 24 * 60 * 60 * 1000;
 
 const fmtDay = new Intl.DateTimeFormat('fr-FR', {day: 'numeric', month: 'short'});
 const fmtLong = new Intl.DateTimeFormat('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
-const fmtMonth = new Intl.DateTimeFormat('fr-FR', {month: 'long', year: 'numeric'});
 
 function statusOf(entry: ProgressionEntry, today: Date): Status {
   const from = parse(entry.from);
@@ -40,9 +40,9 @@ function statusOf(entry: ProgressionEntry, today: Date): Status {
   return 'upcoming';
 }
 
-function dateRange(entry: ProgressionEntry): string {
-  if (!entry.to || entry.to === entry.from) return fmtDay.format(parse(entry.from));
-  return `${fmtDay.format(parse(entry.from))} → ${fmtDay.format(parse(entry.to))}`;
+function dateRange({from, to}: {from: string; to?: string}): string {
+  if (!to || to === from) return fmtDay.format(parse(from));
+  return `${fmtDay.format(parse(from))} → ${fmtDay.format(parse(to))}`;
 }
 
 function inDays(target: Date, today: Date): string {
@@ -62,9 +62,17 @@ function useToday(): Date | null {
   return today;
 }
 
+/**
+ * Chemin de la page liée à `doc` : l'id d'une page de cours, ou à défaut le chemin d'un dossier
+ * (sa page d'index, à l'adresse du dossier : voir sidebarItemsGenerator.ts).
+ */
 function useDocPath() {
   const version = useActiveVersion(undefined);
-  return (docId?: string) => (docId ? version?.docs.find((d) => d.id === docId)?.path : undefined);
+  return (doc?: string) => {
+    if (!doc || !version) return undefined;
+    const id = doc.replace(/^\/+|\/+$/g, '');
+    return version.docs.find((d) => d.id === id)?.path ?? `${version.path.replace(/\/$/, '')}/${id}`;
+  };
 }
 
 function Summary({entries, today}: {entries: ProgressionEntry[]; today: Date}) {
@@ -109,32 +117,38 @@ function Summary({entries, today}: {entries: ProgressionEntry[]; today: Date}) {
   );
 }
 
+function renderEntry(entry: ProgressionEntry, today: Date | null, path?: string): ReactNode {
+  const status = today ? statusOf(entry, today) : undefined;
+  return (
+    <li
+      key={`${entry.from}-${entry.title}`}
+      className={clsx(styles.item, status && styles[status])}
+      data-kind={entry.kind}>
+      <span className={styles.dot} aria-hidden="true" />
+      <span className={styles.dates}>{dateRange(entry)}</span>
+      <span className={styles.body}>
+        <span className={styles.kind}>{KIND_LABEL[entry.kind]}</span>
+        <span className={styles.title}>{path ? <Link to={path}>{entry.title}</Link> : entry.title}</span>
+        {entry.note && <span className={styles.note}>{entry.note}</span>}
+      </span>
+      {status && entry.kind !== 'vacances' && (
+        <span className={clsx(styles.status, styles[`status_${status}`])}>{STATUS_LABEL[status]}</span>
+      )}
+    </li>
+  );
+}
+
 /** Calendrier de l'année d'un niveau : à placer dans une page MDX (`<Progression level="nsiPremiere" />`). */
 export default function Progression({level}: {level: ProgressionLevel}): ReactNode {
   const progression = PROGRESSIONS[level];
   const today = useToday();
   const docPath = useDocPath();
-
-  const entries = [...progression.entries].sort(
-    (a, b) => a.from.localeCompare(b.from) || (a.kind === 'evaluation' ? 1 : 0) - (b.kind === 'evaluation' ? 1 : 0),
-  );
-
-  // Regroupement par mois de début.
-  const months: {key: string; label: string; items: ProgressionEntry[]}[] = [];
-  for (const entry of entries) {
-    const key = entry.from.slice(0, 7);
-    let month = months.find((m) => m.key === key);
-    if (!month) {
-      month = {key, label: fmtMonth.format(parse(entry.from)), items: []};
-      months.push(month);
-    }
-    month.items.push(entry);
-  }
+  const periods = splitIntoPeriods(progression.entries);
 
   return (
     <div className={styles.progression}>
       <p className={styles.year}>Année {progression.schoolYear}</p>
-      {today ? <Summary entries={entries} today={today} /> : <div className={styles.summaryPlaceholder} />}
+      {today ? <Summary entries={progression.entries} today={today} /> : <div className={styles.summaryPlaceholder} />}
 
       <ul className={styles.legend} aria-label="Légende">
         {(['chapitre', 'projet', 'evaluation', 'vacances'] as ProgressionKind[]).map((kind) => (
@@ -145,35 +159,15 @@ export default function Progression({level}: {level: ProgressionLevel}): ReactNo
         ))}
       </ul>
 
-      {months.map((month) => (
-        <section key={month.key} className={styles.month} aria-labelledby={`mois-${month.key}`}>
-          <h2 id={`mois-${month.key}`} className={styles.monthTitle}>
-            {month.label}
+      {periods.map((period) => (
+        <section key={period.number} className={styles.period} aria-labelledby={`periode-${period.number}`}>
+          <h2 id={`periode-${period.number}`} className={styles.periodTitle}>
+            Période {period.number}
+            <span className={styles.periodDates}>{dateRange(period)}</span>
           </h2>
           <ol className={styles.list}>
-            {month.items.map((entry) => {
-              const status = today ? statusOf(entry, today) : undefined;
-              const path = docPath(entry.doc);
-              return (
-                <li
-                  key={`${entry.from}-${entry.title}`}
-                  className={clsx(styles.item, status && styles[status])}
-                  data-kind={entry.kind}>
-                  <span className={styles.dot} aria-hidden="true" />
-                  <span className={styles.dates}>{dateRange(entry)}</span>
-                  <span className={styles.body}>
-                    <span className={styles.kind}>{KIND_LABEL[entry.kind]}</span>
-                    <span className={styles.title}>
-                      {path ? <Link to={path}>{entry.title}</Link> : entry.title}
-                    </span>
-                    {entry.note && <span className={styles.note}>{entry.note}</span>}
-                  </span>
-                  {status && entry.kind !== 'vacances' && (
-                    <span className={clsx(styles.status, styles[`status_${status}`])}>{STATUS_LABEL[status]}</span>
-                  )}
-                </li>
-              );
-            })}
+            {period.items.map((entry) => renderEntry(entry, today, docPath(entry.doc)))}
+            {period.holidays && renderEntry(period.holidays, today)}
           </ol>
         </section>
       ))}
