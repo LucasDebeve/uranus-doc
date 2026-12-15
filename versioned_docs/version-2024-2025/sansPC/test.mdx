@@ -51,23 +51,23 @@ En vous inspirant de l'exercice 2, rédiger un algorithme en langage naturel qui
 
 <details>
   <summary>🔎 Aide 1</summary>
-  <p>
-    Essayer d'abord de mettre la plus grande crêpe en bas de la pile.
-  </p>
+
+Essayer d'abord de mettre la plus grande crêpe en bas de la pile.
+
 </details>
 
 <details>
   <summary>🔎 Aide 2</summary>
-  <p>
-    Où doit se trouver la grande crêpe pour pouvoir l'amener en bas ?
-  </p>
+
+Où doit se trouver la grande crêpe pour pouvoir l'amener en bas ?
+
 </details>
 
 <details>
   <summary>🔎 Aide 3</summary>
-  <p>
-      Pour amener la grande crêpe en bas, il faut d'abord la mettre en haut.
-  </p>
+
+Pour amener la grande crêpe en bas, il faut d'abord la mettre en haut.
+
 </details>
 
 
@@ -81,13 +81,12 @@ Calculer la complexité de l'algorithme que vous avez rédigé.
 
 <details>
   <summary>Solution au prolongement 1</summary>
-  <ul>
-    <li>Pour ranger une crêpe: il faut entre $0$ coup (si la crêpe est déjà rangée) et $2$ coups (la mettre en haut puis à sa place)</li>
-    <li>Pour $n$ crêpes, il faut entre $0$ coups (si toutes les crêpes sont déjà rangées) et $2n$ coups (pire situation)</li>
-  </ul>
-  <p>
-    On a donc une complexité algorithmique de $O(2n)$.
-  </p>
+
+- Pour ranger une crêpe: il faut entre $0$ coup (si la crêpe est déjà rangée) et $2$ coups (la mettre en haut puis à sa place)
+- Pour $n$ crêpes, il faut entre $0$ coups (si toutes les crêpes sont déjà rangées) et $2n$ coups (pire situation)
+
+On a donc une complexité algorithmique de $O(2n)$.
+
 </details>
 
 :::note Prolongement 2
@@ -101,16 +100,14 @@ Chaque crêpe a un coté brûlé et un coté non brûlé. Le crêpier exige que 
 
 <details>
   <summary>Solution au prolongement 2</summary>
-  <p>
-    Voici un algorithme qui permet de trier la pile de crêpes en respectant cette nouvelle contrainte :
-  </p>
-  <ol>
-    <li>Amener la plus grande crêpe en haut de la pile</li>
-    <li>Mettre la face brûlée vers le haut</li>
-    <li>Retourner toute la pile - la crêpe est rangée</li>
-    <li>Recommencer en ignorant les crêpes rangées</li>
-  </ol>
-  <p>
-    On a donc une complexité algorithmique de $O(3n)$.
-  </p>
+
+Voici un algorithme qui permet de trier la pile de crêpes en respectant cette nouvelle contrainte :
+
+1. Amener la plus grande crêpe en haut de la pile
+2. Mettre la face brûlée vers le haut
+3. Retourner toute la pile - la crêpe est rangée
+4. Recommencer en ignorant les crêpes rangées
+
+On a donc une complexité algorithmique de $O(3n)$.
+
 </details>

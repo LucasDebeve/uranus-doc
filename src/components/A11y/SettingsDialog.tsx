@@ -1,7 +1,7 @@
-import React, {useEffect, useId, useRef, type ReactNode} from 'react';
+import React, {useEffect, useId, useRef, useState, type ReactNode} from 'react';
 import clsx from 'clsx';
 import {useColorMode} from '@docusaurus/theme-common';
-import {SEASONS, getSeasonForDate} from '@site/src/seasons/seasons';
+import {SEASONS, getSeasonForDate, type Season} from '@site/src/seasons/seasons';
 import {usePreferences, type FontChoice} from './PreferencesProvider';
 import styles from './styles.module.css';
 
@@ -92,6 +92,10 @@ export default function SettingsDialog(): ReactNode {
   const {colorModeChoice, setColorMode} = useColorMode();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  // Saison du jour, calculée dans le navigateur : au rendu serveur (fait au build), la date
+  // n'est pas celle de la visite, et un libellé différent ferait échouer l'hydratation.
+  // null : pas encore calculée.
+  const [autoSeason, setAutoSeason] = useState<Season | undefined | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -100,7 +104,13 @@ export default function SettingsDialog(): ReactNode {
     if (!settingsOpen && dialog.open) dialog.close();
   }, [settingsOpen]);
 
-  const autoSeason = typeof window === 'undefined' ? undefined : getSeasonForDate(new Date());
+  // Recalculée à chaque ouverture : reste juste si la page reste ouverte plusieurs jours.
+  useEffect(() => {
+    if (settingsOpen) setAutoSeason(getSeasonForDate(new Date()));
+  }, [settingsOpen]);
+
+  const autoSeasonLabel =
+    autoSeason === null ? '' : autoSeason ? ` (${autoSeason.label.toLowerCase()})` : ' (aucun en ce moment)';
 
   return (
     <dialog
@@ -195,7 +205,7 @@ export default function SettingsDialog(): ReactNode {
                 value={p.season}
                 onChange={(e) => update({season: e.target.value})}>
                 <option value="auto">
-                  Automatique{autoSeason ? ` (${autoSeason.label.toLowerCase()})` : ' (aucun en ce moment)'}
+                  Automatique{autoSeasonLabel}
                 </option>
                 <option value="off">Désactivés</option>
                 <optgroup label="Essayer un thème">

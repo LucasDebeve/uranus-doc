@@ -139,7 +139,24 @@ Le bouton « Projeter » en haut de chaque cours (sur ordinateur) passe en plein
 
 ## Hors connexion (PWA)
 
-Le site peut s'installer comme une application (téléphone, ordinateur) et reste consultable sans réseau : au premier passage, le navigateur enregistre les cours de l'année en cours (pas les archives ni les PDF, environ 14 Mo). Quand une nouvelle version est publiée, une fenêtre propose de recharger. Réglages : plugin `@docusaurus/plugin-pwa` dans `docusaurus.config.ts` ; nom et icônes : `static/manifest.json` et `static/img/pwa/`.
+Le site peut s'installer comme une application (téléphone, ordinateur : « Installer » ou « Ajouter à l'écran d'accueil » dans le navigateur).
+
+- **Dans un onglet du navigateur**, rien n'est téléchargé à l'avance : le site fonctionne comme un site ordinaire et la dernière version s'affiche toujours.
+- **Une fois installé**, le site devient consultable sans réseau : à la première ouverture de l'application, elle enregistre les cours de l'année en cours (pas les archives ni les PDF, environ 14 Mo). Quand une nouvelle version est publiée, une fenêtre propose de recharger.
+- **Python (Pyodide, environ 12 Mo)** est enregistré dans les deux cas, mais seulement à la première exécution d'un éditeur Python : il fonctionne ensuite sans réseau (`src/pwa/sw-custom.js`).
+
+Réglages : plugin `@docusaurus/plugin-pwa` dans `docusaurus.config.ts` (option `offlineModeActivationStrategies` : `appInstalled` et `standalone`, c'est-à-dire application installée ou ouverte en plein écran) ; nom et icônes : `static/manifest.json` et `static/img/pwa/`.
+
+## Tests
+
+`pnpm test:e2e` ouvre le site construit (lancer `pnpm build` avant) dans Chromium et vérifie :
+
+- que **chaque page** du plan du site s'affiche sans erreur dans la console (scripts, ressources introuvables, hydratation React) ;
+- que **l'éditeur Python** exécute du code, affiche le tableau de suivi et explique une erreur (cours sur les boucles).
+
+GitHub lance ces tests après chaque build : sur une pull request, et avant chaque mise en ligne, qui est bloquée en cas d'échec.
+
+**« Minified React error #418 »** : le HTML produit au build diffère de ce que le navigateur affiche au chargement. Causes habituelles : une date, `window` ou `localStorage` lus pendant le rendu (à lire dans un `useEffect`), ou du HTML invalide, comme un `<p>` dans un `<p>` (dans un `.mdx`, écrire le contenu de `<details>` en Markdown, séparé de `<summary>` par une ligne vide, plutôt qu'entre des balises `<p>`).
 
 ## Orthographe
 

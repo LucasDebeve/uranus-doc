@@ -28,3 +28,6 @@ jobs:
         run: pnpm typecheck
       - name: Test build website
         run: pnpm build
+      # Le site construit, ouvert dans Chromium : pages sans erreur, éditeur Python fonctionnel.
+      - name: End-to-end tests
+        run: pnpm test:e2e

@@ -129,8 +129,9 @@ const config: Config = {
   plugins: [
     'docusaurus-plugin-image-zoom',
     // Site installable et consultable sans connexion (réseau du lycée en panne, téléphone sans données…).
-    // Au premier passage, le navigateur enregistre les cours de l'année en cours ; ensuite ils s'ouvrent
-    // depuis l'appareil, et une fenêtre propose de recharger quand une nouvelle version est publiée.
+    // Seulement une fois installé (ou ouvert comme une application) : il enregistre alors les cours de
+    // l'année en cours, qui s'ouvrent ensuite depuis l'appareil, et une fenêtre propose de recharger
+    // quand une nouvelle version est publiée. Dans un simple onglet, rien n'est enregistré à l'avance.
     [
       '@docusaurus/plugin-pwa',
       {
