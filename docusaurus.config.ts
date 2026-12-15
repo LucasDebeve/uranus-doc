@@ -35,6 +35,8 @@ const config: Config = {
 
   onBrokenLinks: 'throw',
   markdown: {
+    // Diagrammes écrits en texte dans les cours : bloc ```mermaid (voir @docusaurus/theme-mermaid).
+    mermaid: true,
     hooks: {
       onBrokenMarkdownLinks: 'warn',
     },
@@ -100,6 +102,7 @@ const config: Config = {
     ],
   ],
   themes: [
+    '@docusaurus/theme-mermaid',
     [
       // Recherche entièrement locale : l'index est construit au build, aucun service externe.
       '@easyops-cn/docusaurus-search-local',
@@ -121,6 +124,25 @@ const config: Config = {
   ],
   plugins: [
     'docusaurus-plugin-image-zoom',
+    // Site installable et consultable sans connexion (réseau du lycée en panne, téléphone sans données…).
+    // Au premier passage, le navigateur enregistre les cours de l'année en cours ; ensuite ils s'ouvrent
+    // depuis l'appareil, et une fenêtre propose de recharger quand une nouvelle version est publiée.
+    [
+      '@docusaurus/plugin-pwa',
+      {
+        offlineModeActivationStrategies: ['appInstalled', 'standalone'],
+        injectManifestConfig: {
+          // Les archives des années passées ne sont pas enregistrées (elles restent accessibles en ligne).
+          // Les PDF ne le sont pas non plus : leur extension n'est pas dans la liste du plugin.
+          globIgnores: [`docs/!(${CURRENT_YEAR})/**`],
+        },
+        pwaHead: [
+          {tagName: 'link', rel: 'manifest', href: '/manifest.json'},
+          {tagName: 'meta', name: 'apple-mobile-web-app-capable', content: 'yes'},
+          {tagName: 'meta', name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent'},
+        ],
+      },
+    ],
     // Applique les réglages d'accessibilité avant le premier affichage (pas de flash).
     './src/plugins/a11y-preferences.ts',
     // Chaque cours de l'année en cours est aussi exporté en PDF au build (bouton « Télécharger en PDF »).
@@ -259,6 +281,12 @@ const config: Config = {
         },
       ],
       copyright: `Contenu sous licence CC BY-NC-ND 4.0 - Lucas Debeve ${new Date().getFullYear() === 2025 ? '2025' : '2025-' + new Date().getFullYear()}`,
+    },
+    mermaid: {
+      theme: {light: 'neutral', dark: 'dark'},
+      options: {
+        fontFamily: "'Atkinson Hyperlegible', system-ui, sans-serif",
+      },
     },
     prism: {
       theme: prismThemes.github,

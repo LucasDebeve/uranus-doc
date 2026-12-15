@@ -78,6 +78,38 @@ Au `pnpm build`, chaque cours de l'année en cours est aussi enregistré en PDF 
 - **Changer la mise en page** (marges, coupures, éléments masqués) : `src/plugins/pdf-export/pdf.css` ; format, en-tête et pied de page : `render.ts`.
 - **Construire sans les PDF** (plus rapide) : `PDF_EXPORT=false pnpm build`. En développement (`pnpm start`), aucun PDF n'est généré et le bouton n'apparaît pas.
 
+## Diagrammes
+
+Un bloc de code `mermaid` dans un cours est dessiné en diagramme (organigrammes, arbres, graphes, schémas relationnels, diagrammes de séquence…). Syntaxe : [mermaid.js.org](https://mermaid.js.org/intro/). Les diagrammes suivent le thème clair/sombre et apparaissent dans les PDF.
+
+````md
+```mermaid
+flowchart TD
+    A[Début] --> B{Rivière atteinte ?}
+    B -- Non --> C[Faire un pas vers l'Est] --> B
+    B -- Oui --> D[Creuser]
+```
+````
+
+## Mode vidéoprojecteur
+
+Le bouton « Projeter » en haut de chaque cours (sur ordinateur) passe en plein écran, agrandit le texte et masque les menus, le sommaire et le pied de page. Une petite barre en bas à droite règle la taille du texte (A− / A+). Échap ou « Quitter » revient à l'affichage normal. Le mode reste actif en changeant de cours, jusqu'à la fermeture de l'onglet.
+
+- **Masquer un élément pendant la projection** : lui ajouter `data-projecteur="masquer"`.
+- Code : `src/components/Projecteur/` ; mise en page : section « Mode vidéoprojecteur » de `src/css/custom.css`.
+
+## Hors connexion (PWA)
+
+Le site peut s'installer comme une application (téléphone, ordinateur) et reste consultable sans réseau : au premier passage, le navigateur enregistre les cours de l'année en cours (pas les archives ni les PDF, environ 14 Mo). Quand une nouvelle version est publiée, une fenêtre propose de recharger. Réglages : plugin `@docusaurus/plugin-pwa` dans `docusaurus.config.ts` ; nom et icônes : `static/manifest.json` et `static/img/pwa/`.
+
+## Orthographe
+
+`pnpm spellcheck` vérifie l'orthographe des cours et du blog (français et anglais) en ignorant le code, les formules et les composants. Il est aussi lancé par GitHub à chaque envoi qui touche aux cours (workflow « Orthographe ») : les fautes sont signalées sur les lignes concernées, sans bloquer la mise en ligne.
+
+- **Mot correct signalé** (nom propre, sigle…) : l'ajouter à `.cspell/mots-du-site.txt`.
+- **Passage à ne pas vérifier** : l'entourer de `{/* cspell:disable */}` et `{/* cspell:enable */}`.
+- Réglages : `cspell.config.yaml`.
+
 ## Signaler une erreur
 
 Le lien en bas de chaque cours ouvre un ticket GitHub pré-rempli. Pour utiliser un autre moyen (formulaire, ENT…), modifier `src/config/feedback.ts`.

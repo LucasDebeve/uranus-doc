@@ -62,6 +62,8 @@ export async function renderPdfs(options: RenderOptions): Promise<void> {
 async function renderCourse(browser: Browser, origin: string, course: Course, options: RenderOptions): Promise<void> {
   const page = await browser.newPage();
   try {
+    // Pas de service worker (PWA) : il téléchargerait tout le site pour le hors-ligne à chaque page.
+    await page.setBypassServiceWorker(true);
     // Thème clair, sans animation, avec les styles d'impression déjà présents dans le site.
     await page.evaluateOnNewDocument(() => localStorage.setItem('theme', 'light'));
     await page.emulateMediaFeatures([
@@ -117,7 +119,21 @@ async function preparePage(corrections: boolean): Promise<void> {
   images.forEach((img) => (img.loading = 'eager'));
   await Promise.all(images.map((img) => img.decode().catch(() => undefined)));
   await document.fonts.ready;
-  await new Promise((resolve) => setTimeout(resolve, 300));
+
+  // Les diagrammes Mermaid sont dessinés dans le navigateur, un par un, après le chargement :
+  // on attend que leur nombre ne bouge plus pendant 500 ms (5 s au plus).
+  const countDiagrams = () => document.querySelectorAll('.docusaurus-mermaid-container svg').length;
+  const deadline = Date.now() + 5_000;
+  let count = countDiagrams();
+  let stableSince = Date.now();
+  while (Date.now() - stableSince < 500 && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const next = countDiagrams();
+    if (next !== count) {
+      count = next;
+      stableSince = Date.now();
+    }
+  }
 }
 
 /** En-tête / pied de page : un texte à gauche, un à droite. Chrome impose des styles en ligne. */

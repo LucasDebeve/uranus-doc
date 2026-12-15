@@ -1,0 +1,50 @@
+name: Orthographe
+
+# Vérifie l'orthographe des cours (configuration : cspell.config.yaml).
+# Workflow séparé du déploiement : une faute est signalée, mais ne bloque pas la mise en ligne.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs/**'
+      - 'blog/**'
+      - 'cspell.config.yaml'
+      - '.cspell/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'docs/**'
+      - 'blog/**'
+      - 'cspell.config.yaml'
+      - '.cspell/**'
+
+jobs:
+  spellcheck:
+    name: Vérifier l'orthographe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Version de pnpm lue dans le champ « packageManager » de package.json.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # Seuls les paquets nécessaires à cspell : pas de Chromium (PDF), installation plus rapide.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+
+      # Chaque faute apparaît dans le résumé de l'exécution et sur la ligne concernée (onglet « Files changed »).
+      - name: Check spelling
+        shell: bash
+        run: |
+          set -o pipefail
+          pnpm --silent spellcheck --no-summary | tee cspell.log || status=$?
+          # « fichier:ligne:colonne - Unknown word (mot) fix: (…) » → annotation GitHub.
+          sed -nE 's/^([^:]+):([0-9]+):([0-9]+) - (.*)$/::warning file=\1,line=\2,col=\3,title=Orthographe::\4/p' cspell.log
+          exit ${status:-0}

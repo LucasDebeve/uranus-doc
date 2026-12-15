@@ -1,7 +1,9 @@
-/* Rangée d'actions au-dessus du titre ; vide (et invisible) quand le cours n'a pas de PDF. */
+/* Rangée d'actions au-dessus du titre (« Projeter », « Télécharger en PDF »). */
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 0.5rem;
   margin-bottom: 0.5rem;
 }
 

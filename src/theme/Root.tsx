@@ -1,5 +1,6 @@
 import React, {type ReactNode} from 'react';
 import {PreferencesProvider} from '@site/src/components/A11y/PreferencesProvider';
+import {ProjecteurProvider} from '@site/src/components/Projecteur/ProjecteurProvider';
 import {useTrackLastVisitedDoc} from '@site/src/components/Home/lastVisited';
 
 // Polices auto-hébergées (aucune requête vers un service tiers).
@@ -21,8 +22,10 @@ function LastVisitTracker() {
 export default function Root({children}: {children: ReactNode}): ReactNode {
   return (
     <PreferencesProvider>
-      <LastVisitTracker />
-      {children}
+      <ProjecteurProvider>
+        <LastVisitTracker />
+        {children}
+      </ProjecteurProvider>
     </PreferencesProvider>
   );
 }

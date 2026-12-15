@@ -343,3 +343,69 @@ html[data-a11y-motion='reduce'] *::after {
     scroll-behavior: auto;
   }
 }
+
+/* =====================================================================
+   Diagrammes Mermaid (blocs ```mermaid dans les cours)
+   ===================================================================== */
+.docusaurus-mermaid-container {
+  margin-bottom: var(--ifm-leading);
+  text-align: center;
+}
+
+.docusaurus-mermaid-container svg {
+  max-width: 100%;
+  height: auto;
+}
+
+@media print {
+  .docusaurus-mermaid-container {
+    break-inside: avoid;
+  }
+
+  /* Bulle d'aide invisible ajoutée par Mermaid en bas de page : elle créait une page blanche. */
+  .mermaidTooltip {
+    display: none !important;
+  }
+}
+
+/* =====================================================================
+   Mode vidéoprojecteur (voir src/components/Projecteur)
+   Texte agrandi, cours sur toute la largeur, menus et pied de page masqués.
+   ===================================================================== */
+html[data-projecteur] {
+  --ifm-font-size-base: calc(106.25% * var(--uranus-font-scale, 1) * var(--uranus-projecteur-scale, 1.4));
+  --ifm-navbar-height: 0px;
+}
+
+html[data-projecteur] .navbar,
+html[data-projecteur] .footer,
+html[data-projecteur] .theme-doc-sidebar-container,
+html[data-projecteur] .theme-doc-toc-desktop,
+html[data-projecteur] .theme-doc-toc-mobile,
+html[data-projecteur] .theme-doc-breadcrumbs,
+html[data-projecteur] .theme-doc-version-banner,
+html[data-projecteur] .theme-doc-footer,
+html[data-projecteur] [data-projecteur='masquer'] {
+  display: none !important;
+}
+
+/* Colonnes de Docusaurus (noms générés : on cible leur début, qui est stable). */
+html[data-projecteur] [class*='docMainContainer'],
+html[data-projecteur] [class*='docItemCol'] {
+  max-width: 100% !important;
+  flex-basis: 100%;
+}
+
+html[data-projecteur] [class*='docItemContainer'] {
+  max-width: none;
+}
+
+/* Lignes pas trop longues malgré la largeur : le cours reste centré. */
+html[data-projecteur] article {
+  max-width: 75ch;
+  margin-inline: auto;
+}
+
+html[data-projecteur] .main-wrapper {
+  padding-top: 1.5rem;
+}

@@ -1,0 +1,56 @@
+# Correcteur d'orthographe des cours : `pnpm spellcheck` (lancé aussi par GitHub à chaque envoi).
+# Un mot correct est signalé (nom propre, sigle…) ? Ajoutez-le à .cspell/mots-du-site.txt, un mot par ligne.
+# Un passage à ne pas vérifier : l'entourer de `{/* cspell:disable */}` et `{/* cspell:enable */}`.
+version: "0.2"
+# Français d'abord ; l'anglais évite de signaler « open source », « login », « password »…
+language: fr,en
+import:
+  - "@cspell/dict-fr-fr/cspell-ext.json"
+dictionaryDefinitions:
+  - name: mots-du-site
+    path: ./.cspell/mots-du-site.txt
+    addWords: true
+dictionaries:
+  - mots-du-site
+files:
+  - "docs/**/*.{md,mdx}"
+  - "blog/**/*.{md,mdx}"
+ignorePaths:
+  - node_modules
+  - build
+  # Archives : on ne corrige plus les années passées.
+  - versioned_docs
+# Ce qui n'est pas du texte rédigé : code, formules, composants.
+patterns:
+  - name: bloc-de-code
+    pattern: "/^([ \\t]*)(`{3,}|~{3,})[\\s\\S]*?^\\1\\2/gm"
+  - name: code-en-ligne
+    pattern: "/`[^`\\n]*`/g"
+  - name: formule-bloc
+    pattern: "/\\$\\$[\\s\\S]*?\\$\\$/g"
+  - name: formule-en-ligne
+    pattern: "/\\$[^$\\n]+\\$/g"
+  - name: import-mdx
+    pattern: "/^import .*$/gm"
+  - name: chemin-require
+    pattern: "/require\\([^)]*\\)/g"
+  # Nom d'une propriété de composant (legende=…) et valeurs techniques (theme="serieux", modes={['ecriture']}…).
+  - name: nom-de-propriete
+    pattern: "/\\b[a-zA-Z]+(?==[\"{])/g"
+  - name: valeur-technique
+    pattern: "/\\b(?:theme|from|to|modes|mode|src|id|type)=(?:\"[^\"]*\"|\\{[^}]*\\})/g"
+  - name: composant-jsx
+    pattern: "/<\\/?[A-Z][\\w.]*/g"
+  - name: encadre
+    pattern: "/^:::\\w+/gm"
+ignoreRegExpList:
+  - bloc-de-code
+  - code-en-ligne
+  - formule-bloc
+  - formule-en-ligne
+  - import-mdx
+  - chemin-require
+  - nom-de-propriete
+  - valeur-technique
+  - composant-jsx
+  - encadre

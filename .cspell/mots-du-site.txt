@@ -1,0 +1,20 @@
+# Mots corrects absents des dictionnaires (un par ligne, la casse ne compte pas).
+# Sigles et termes techniques
+ENIAC
+hexa
+SGBD
+SGBDR
+# Noms propres
+Anticythère
+Debuchy
+Lebombo
+soroban
+suanpan
+Zidane
+# Identifiants du site
+lucasdebeve
+# Exemples des cours
+alan
+Autogénéré
+MCMLXXXVII
+prenom

@@ -6,13 +6,13 @@ sidebar_position: 1
 
 Pour stocker les données, nous avons vu en classe de première que nous pouvons utiliser des **fichiers textuelles** (csv, json, xml, etc.). Cependant, cette méthode n'est optimale que pour une quantité raisonnable de données. Pour stocker une **immense quantité de données**, on utilise des **bases de données**.
 
-Il existe différentes types de bases de données, mais la plupart sont des **bases de données relationnelles** (qui se base sur les relations entre les données), elles sont apparues dans les années 60 et sont encore aujourd'hui majoriatire dans le monde professionnel mais aussi dans la vie quotidienne.
+Il existe différentes types de bases de données, mais la plupart sont des **bases de données relationnelles** (qui se base sur les relations entre les données), elles sont apparues dans les années 60 et sont encore aujourd'hui majoritaires dans le monde professionnel mais aussi dans la vie quotidienne.
 
 Aujourd'hui, tout les informaticiens doivent maîtriser un minimum de concepts clés relatifs aux bases de données et doivent être capables de réaliser des manipulations de base.
 
 ## Définitions
 
-**Base de données (sens large)** : tout ensemble de données stockées numériquement et pourvant servir à un (ou plusieurs) programmes.
+**Base de données (sens large)** : tout ensemble de données stockées numériquement et pouvant servir à un (ou plusieurs) programmes.
 
 **Base de données (sens plus précis)** : on appellera base de données un ensemble
 de données numériques qui possède une structure ; c’est à dire dont l’organisation
@@ -39,7 +39,7 @@ Table des utilisateurs :
 - mot de passe (ex: passwordDifficile)
 
 Table des biens :
-- numero de serie (ex: 1)
+- numéro de série (ex: 1)
 - nom (ex: Machine de Turing)
 - prix (ex: 1000$)
 
@@ -49,7 +49,7 @@ Table des biens :
 | Turing | Alan | 1912-06-23 | alan | passwordDifficile |
 
 **BIEN**
-| numero de serie | nom | prix |
+| numéro de série | nom | prix |
 | --- | --- | --- |
 | 1 | Machine de Turing | 1000$ |
 :::
@@ -75,7 +75,7 @@ Dans notre exemple, quels sont les clés primaires ?
 Quant aux clé étrangère, il n'y en a pas. Pour lier les tables UTILISATEUR et BIEN, il faudrait ajouter une colonne clé étrangère dans la table BIEN.
 
 **BIEN**
-| numero de serie | nom | prix | login propriétaire |
+| numéro de série | nom | prix | login propriétaire |
 | --- | --- | --- | --- |
 | 1 | Machine de Turing | 1000$ | alan |
 :::
@@ -84,7 +84,7 @@ Quant aux clé étrangère, il n'y en a pas. Pour lier les tables UTILISATEUR et
 
 1. **Regrouper les données en tables**
     - Mettre dans la même table les données relative à une même notion.
-2. **Etablir les relations entre les tables**
+2. **Établir les relations entre les tables**
     - Définir les clés primaires (Unique et non nulle)
     - Définir les clés étrangères (Référence les clés primaires)
 3. **Définir des colonnes pertinentes**
@@ -100,17 +100,17 @@ Voici les données relatives au [Diplôme National du Brevet par établissement 
 
 | Nom de la table/notion | Colonnes |
 | --- | --- |
-| Etablissement | numéro d'établissement, type d'établissement, patronyme, secteur d'enseignement, commune, libellé commune |
+| Établissement | numéro d'établissement, type d'établissement, patronyme, secteur d'enseignement, commune, libellé commune |
 | Département | code département, libellé département |
 | Académie | code académie, libellé académie |
 | Région | code région, libellé région |
 | Résultats DNB | session, inscrits, presents, admis, admis sans mention, Nombre_d_admis_Mention_AB, Admis Mention bien, Admis Mention très bien, taux de réussite |
 
-2. **Etablir les relations entre les tables**
+2. **Établir les relations entre les tables**
 
 | Nom de la table/notin | Clés primaires | Clés étrangères |
 | --- | --- | --- |
-| Etablissement | numéro d'établissement | code département, code académie, code région |
+| Établissement | numéro d'établissement | code département, code académie, code région |
 | Département | code département | ∅ |
 | Académie | code académie | ∅ |
 | Région | code région | ∅ |
@@ -120,7 +120,7 @@ Voici les données relatives au [Diplôme National du Brevet par établissement 
 A partir des exemples ci-dessus, essayer de trouver une règle pour savoir où placer la clé étrangère.
 
 Par exemple :  
-Pourquoi a-t-on mis la clé étrangère dans la table `Etablissement` et non dans la table `Département` pour l'association entre `Etablissement` et `Département` ?
+Pourquoi a-t-on mis la clé étrangère dans la table `Établissement` et non dans la table `Département` pour l'association entre `Établissement` et `Département` ?
 :::
 
 3. **Définir des colonnes pertinentes**

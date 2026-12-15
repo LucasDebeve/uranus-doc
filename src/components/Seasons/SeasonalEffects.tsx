@@ -194,5 +194,5 @@ export default function SeasonalEffects(): ReactNode {
   }, [active, kind]);
 
   if (!active) return null;
-  return <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />;
+  return <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" data-projecteur="masquer" />;
 }
