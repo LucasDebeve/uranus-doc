@@ -135,10 +135,54 @@ prenom = "Bob"
 print(f"{prenom} a {age} ans") # Affiche "Bob a 30 ans"
 ```
 
+### Opérateurs de comparaison
+
+Un opérateur de comparaison compare deux valeurs. Le résultat est toujours un **booléen** : `True` (vrai) ou `False` (faux).
+
+| Opérateur | Signification | Exemple | Résultat |
+| :---: | --- | --- | :---: |
+| `==` | égal à | `5 == 5` | `True` |
+| `!=` | différent de | `5 != 3` | `True` |
+| `<` | strictement inférieur à | `5 < 3` | `False` |
+| `>` | strictement supérieur à | `5 > 3` | `True` |
+| `<=` | inférieur ou égal à | `5 <= 5` | `True` |
+| `>=` | supérieur ou égal à | `3 >= 5` | `False` |
+
+```python
+age = 16
+print(age >= 18) # Affiche False
+print(age == 16) # Affiche True
+```
+
+:::danger Ne pas confondre `=` et `==`
+- `age = 16` **affecte** la valeur 16 à la variable `age`.
+- `age == 16` **compare** `age` à 16 et donne `True` ou `False`.
+:::
+
+### Opérateurs logiques : `and` et `or`
+
+Les opérateurs logiques permettent de **combiner plusieurs comparaisons**, comme « et » et « ou » en français.
+
+- `a and b` est vrai **seulement si les deux** sont vrais.
+- `a or b` est vrai **si au moins un des deux** est vrai.
+
+| `a` | `b` | `a and b` | `a or b` |
+| :---: | :---: | :---: | :---: |
+| `True` | `True` | `True` | `True` |
+| `True` | `False` | `False` | `True` |
+| `False` | `True` | `False` | `True` |
+| `False` | `False` | `False` | `False` |
+
+```python
+age = 16
+print(age >= 12 and age < 18) # Affiche True : 16 est entre 12 et 18
+print(age < 4 or age >= 65)   # Affiche False : ni l'un ni l'autre
+```
+
 :::retenir
 - Les opérateurs permettent d'effectuer des opérations sur les variables.
 - On peut concaténer des chaînes de caractères avec l'opérateur `+` et les répéter avec l'opérateur `*`.
 - Les f-strings sont une manière concise et lisible de formater les chaînes de caractères en Python.
-:::
-
-Plus tard dans l'année, nous reviendrons sur les variables de type booléenne et leurs opérateurs. 
+- Les opérateurs de comparaison (`==`, `!=`, `<`, `>`, `<=`, `>=`) renvoient un booléen : `True` ou `False`.
+- `and` est vrai si **les deux** conditions sont vraies, `or` si **au moins une** l'est.
+::: 

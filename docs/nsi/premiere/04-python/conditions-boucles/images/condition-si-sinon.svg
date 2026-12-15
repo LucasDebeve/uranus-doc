@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 470" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16">
+  <defs>
+    <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#343a40"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="560" height="470" rx="16" fill="#ffffff"/>
+
+  <!-- Début -->
+  <rect x="200" y="20" width="160" height="44" rx="22" fill="#e9ecef" stroke="#343a40" stroke-width="2"/>
+  <text x="280" y="48" text-anchor="middle" fill="#212529">Début</text>
+  <line x1="280" y1="64" x2="280" y2="98" stroke="#343a40" stroke-width="2" marker-end="url(#fleche)"/>
+
+  <!-- Condition -->
+  <polygon points="280,100 420,165 280,230 140,165" fill="#fff3bf" stroke="#e67700" stroke-width="2"/>
+  <text x="280" y="160" text-anchor="middle" fill="#212529" font-weight="bold">température &gt; 29 ?</text>
+  <text x="280" y="182" text-anchor="middle" fill="#868e96" font-size="13">(la condition)</text>
+
+  <!-- Branche Vrai -->
+  <polyline points="140,165 90,165 90,268" fill="none" stroke="#2b8a3e" stroke-width="2" marker-end="url(#fleche)"/>
+  <text x="100" y="152" text-anchor="middle" fill="#2b8a3e" font-weight="bold">Vrai</text>
+  <rect x="20" y="270" width="140" height="56" rx="8" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2"/>
+  <text x="90" y="296" text-anchor="middle" fill="#212529">allumer</text>
+  <text x="90" y="316" text-anchor="middle" fill="#212529">la clim</text>
+
+  <!-- Branche Faux -->
+  <polyline points="420,165 470,165 470,268" fill="none" stroke="#c92a2a" stroke-width="2" marker-end="url(#fleche)"/>
+  <text x="460" y="152" text-anchor="middle" fill="#c92a2a" font-weight="bold">Faux</text>
+  <rect x="400" y="270" width="140" height="56" rx="8" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"/>
+  <text x="470" y="296" text-anchor="middle" fill="#212529">éteindre</text>
+  <text x="470" y="316" text-anchor="middle" fill="#212529">la clim</text>
+
+  <text x="170" y="303" text-anchor="start" fill="#868e96" font-size="13">← corps du if</text>
+  <text x="390" y="303" text-anchor="end" fill="#868e96" font-size="13">corps du else →</text>
+
+  <!-- Regroupement -->
+  <polyline points="90,326 90,380 281,380" fill="none" stroke="#343a40" stroke-width="2"/>
+  <polyline points="470,326 470,380 279,380" fill="none" stroke="#343a40" stroke-width="2"/>
+  <line x1="280" y1="380" x2="280" y2="404" stroke="#343a40" stroke-width="2" marker-end="url(#fleche)"/>
+
+  <!-- Suite -->
+  <rect x="170" y="406" width="220" height="44" rx="22" fill="#e9ecef" stroke="#343a40" stroke-width="2"/>
+  <text x="280" y="434" text-anchor="middle" fill="#212529">Suite du programme</text>
+</svg>

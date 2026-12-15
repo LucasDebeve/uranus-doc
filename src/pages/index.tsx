@@ -66,7 +66,7 @@ function Hero() {
         <div className={styles.heroText}>
           <p className={styles.kicker}>Lycée · SNT &amp; NSI</p>
           <Heading as="h1" className={styles.heroTitle}>
-            Tes cours d’informatique, <span className={styles.heroHighlight}>en orbite</span> toute l’année.
+            Tes cours d’informatique, <span className={styles.heroHighlight}>en ligne</span> toute l’année.
           </Heading>
           <p className={styles.heroLead}>
             Chapitres, exercices interactifs et projets pour la Seconde, la Première et la Terminale.

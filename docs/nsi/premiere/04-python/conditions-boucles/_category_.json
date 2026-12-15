@@ -1,0 +1,9 @@
+{
+  "label": "Conditions et boucles",
+  "position": 2,
+  "link": {
+    "type": "generated-index",
+    "title": "Conditions et boucles",
+    "description": "Expérimenter les conditions et les différents types de boucles en Python"
+  }
+}

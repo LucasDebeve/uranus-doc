@@ -1,0 +1,373 @@
+---
+title: Conditions
+sidebar_label: Condition if, else, elif
+description: Utilisation des structures conditionnelles
+sidebar_position: 2
+---
+
+import Highlight from '@site/src/components/Markdown/Highlight';
+import Figure from '@site/src/components/Markdown/Figure';
+import QCM from '@site/src/components/Entraineurs/QCM';
+
+# Condition
+
+## Définition
+
+Un programme doit souvent exécuter des instructions <Highlight>uniquement si une condition est vraie</Highlight>. C'est ce que l'on fait aussi tous les jours :
+
+- **Si** la température dépasse 29 °C, **alors** j'allume la climatisation.
+- **Si** quelqu'un entre dans la pièce, **alors** j'allume la lumière.
+
+:::vocabulaire
+- **Condition** : question dont la réponse est soit **Vrai** (`True`), soit **Faux** (`False`).
+- **Corps de la condition** : instructions exécutées uniquement si la condition est vraie.
+:::
+
+Une condition est donc un **aiguillage** : selon la réponse, le programme prend un chemin ou un autre, puis reprend son cours normal.
+
+<Figure
+  src={require('./images/condition-si-sinon.png').default}
+  alt="Organigramme : si la température est supérieure à 29, on allume la clim, sinon on l'éteint, puis le programme continue."
+  legende="Une condition est un aiguillage : le programme suit la branche Vrai ou la branche Faux, jamais les deux."
+  largeur={480}
+/>
+
+:::exercice Exercice (3 min)
+Pour chaque phrase, identifier la **condition** et le **corps**.
+
+1. Je prends un parapluie s'il pleut.
+2. Si j'ai plus de 10 de moyenne, je passe en classe supérieure.
+3. Le portail s'ouvre si le badge est reconnu.
+:::
+
+## Le `if` : « Si »
+
+```python
+if temperature > 29:
+    allumer_clim()
+```
+
+:::retenir
+- La ligne du `if` se termine par <Highlight>deux-points `:`</Highlight>.
+- Le corps est <Highlight>indenté</Highlight> (décalé de 4 espaces) : c'est l'indentation qui indique à Python ce qui fait partie du corps.
+:::
+
+## Le `else` : « Sinon »
+
+Pour faire autre chose quand la condition est fausse, on ajoute un `else`. Il n'a **pas de condition** : il s'exécute dans tous les autres cas. C'est exactement le schéma ci-dessus :
+
+```python
+if temperature > 29:
+    allumer_clim()
+else:
+    eteindre_clim()
+```
+
+:::exercice Exercice (3 min)
+1. Traduire ce code en langage naturel.
+2. La température peut-elle être à la fois `> 29` et `<= 29` ? Combien de branches sont donc exécutées ?
+:::
+
+## Le `elif` : « Sinon si »
+
+Ajoutons un chauffage. En langage naturel :
+
+```
+Si la température > 29
+    alors on allume la clim
+Sinon si la température < 15
+    alors on allume le chauffage
+Sinon
+    on coupe la clim et le chauffage
+```
+
+`Sinon si` se traduit en Python par `elif` (contraction de _else if_) :
+
+```python
+if temperature > 29:
+    allumer_clim()
+elif temperature < 15:
+    allumer_chauffage()
+else:
+    eteindre_clim()
+    eteindre_chauffage()
+```
+
+:::retenir
+Python teste les conditions <Highlight>dans l'ordre, de haut en bas</Highlight>, et exécute **uniquement la première branche vraie**. Les suivantes sont ignorées.
+:::
+
+:::exercice Exercice (2 min)
+Quelle(s) fonction(s) sont appelées si `temperature` vaut `35` ? `20` ? `10` ?
+:::
+
+## Récapitulatif
+
+| Langage naturel | Python | Possède une condition ? | Combien ? | Rôle |
+| --- | --- | :---: | :---: | --- |
+| Si | `if condition:` | Oui | Exactement 1, en premier | Exécute son corps si la condition est vraie |
+| Sinon si | `elif condition:` | Oui | 0, 1 ou plusieurs | Teste une autre condition si les précédentes étaient fausses |
+| Sinon | `else:` | Non | 0 ou 1, en dernier | Exécute son corps si toutes les conditions précédentes étaient fausses |
+
+:::retenir
+- Chaque ligne `if`, `elif`, `else` se termine par `:`.
+- Le corps de chaque branche est indenté de 4 espaces.
+- Une seule branche est exécutée : la première dont la condition est vraie (ou le `else` si aucune ne l'est).
+:::
+
+## Exercices
+
+### Niveau 1 : Connaître
+
+<QCM
+  question="Par quel caractère se termine une ligne if, elif ou else ?"
+  choices={[
+    { label: ":", isCorrect: true },
+    { label: ";", isCorrect: false },
+    { label: ".", isCorrect: false },
+    { label: "Aucun caractère", isCorrect: false },
+  ]}
+  explanation="Les lignes if, elif et else se terminent toujours par deux-points ':'. Le corps de la condition est ensuite indenté de 4 espaces."
+  theme="serieux"
+/>
+
+<QCM
+  question="Parmi ces mots-clés, lequel n'est jamais suivi d'une condition ?"
+  choices={[
+    { label: "else", isCorrect: true },
+    { label: "if", isCorrect: false },
+    { label: "elif", isCorrect: false },
+  ]}
+  explanation="else s'exécute dans tous les autres cas : il n'a pas de condition. if et elif sont toujours suivis d'une condition."
+  theme="serieux"
+/>
+
+<QCM
+  question="Dans une structure if / elif / else, si plusieurs conditions sont vraies, quelles branches sont exécutées ?"
+  choices={[
+    { label: "Seulement la première branche dont la condition est vraie", isCorrect: true },
+    { label: "Toutes les branches dont la condition est vraie", isCorrect: false },
+    { label: "Seulement la dernière branche dont la condition est vraie", isCorrect: false },
+    { label: "Le else uniquement", isCorrect: false },
+  ]}
+  explanation="Python teste les conditions de haut en bas et s'arrête à la première vraie : les branches suivantes sont ignorées."
+  theme="serieux"
+/>
+
+### Niveau 2 : Comprendre
+
+:::exercice Prédire le résultat (3 min)
+```python
+def meteo(temperature: int) -> str:
+    if temperature < 0:
+        return "Il gèle"
+    elif temperature < 20:
+        return "Il fait frais"
+    else:
+        return "Il fait chaud"
+```
+
+Que renvoie `meteo(-5)` ? `meteo(20)` ? `meteo(10)` ?
+:::
+
+### Niveau 3 : Identifier
+
+:::exercice Choisir la bonne structure (5 min)
+Pour chaque situation, indiquer la structure adaptée (`if` seul, `if` / `else` ou `if` / `elif` / `else`) et écrire la première condition en Python.
+
+1. Afficher « Batterie faible » si la batterie est sous 20 %.
+2. Renvoyer « admis » si la note est supérieure ou égale à 10, « refusé » sinon.
+3. Feu tricolore : « vert » → passer, « orange » → ralentir, « rouge » → s'arrêter.
+:::
+
+### Niveau 4 : Analyser
+
+:::exercice Trouver les erreurs (5 min)
+Cette fonction contient **3 erreurs**. Les repérer, puis corriger la fonction et la tester sur machine.
+
+```python
+def signe(n: int) -> str:
+    if n = 0:
+        return "nul"
+    elif n > 0:
+    return "positif"
+    else n < 0:
+        return "négatif"
+```
+:::
+
+### Niveau 5 : Compléter
+
+:::methode Tester sa fonction
+Testez chaque fonction avec `print()` sur **plusieurs valeurs**, en particulier les **cas limites** : les valeurs où le résultat change (18 ans, 10 de moyenne…). C'est là que se cachent la plupart des erreurs.
+:::
+
+:::exercice Pair ou impair (5 min)
+Remplacer les `...` pour que la fonction renvoie `"pair"` ou `"impair"`.
+
+_Indice : un nombre est pair si le reste de sa division par 2 vaut 0. Quel opérateur donne le reste ?_
+
+```python
+def parite(n: int) -> str:
+    if ...:
+        return "pair"
+    ...:
+        return ...
+
+print(parite(4))  # Devrait afficher "pair"
+print(parite(7))  # Devrait afficher "impair"
+```
+:::
+
+:::exercice Prix d'une place de cinéma (5 min)
+Un cinéma applique les tarifs suivants :
+- moins de 4 ans : gratuit (0 €) ;
+- moins de 18 ans : 6,50 € ;
+- 65 ans et plus : 7 € ;
+- tous les autres : 10 €.
+
+Les prix sont déjà écrits : il reste à compléter les **conditions**.
+
+```python
+def prix_place(age: int) -> float:
+    if ...:
+        return 0
+    elif ...:
+        return 6.5
+    elif ...:
+        return 7
+    else:
+        return 10
+
+print(prix_place(2))   # Devrait afficher 0
+print(prix_place(70))  # Devrait afficher 7
+```
+:::
+
+:::exercice Mention au bac (8 min)
+Compléter la fonction pour qu'elle renvoie la mention obtenue :
+
+| Moyenne | Résultat |
+| --- | --- |
+| moins de 10 | `"Non admis"` |
+| de 10 à moins de 12 | `"Admis"` |
+| de 12 à moins de 14 | `"Assez bien"` |
+| de 14 à moins de 16 | `"Bien"` |
+| 16 ou plus | `"Très bien"` |
+
+```python
+def mention(moyenne: float) -> str:
+    if moyenne < 10:
+        return "Non admis"
+    # À compléter
+
+print(mention(8))     # Devrait afficher "Non admis"
+print(mention(12))    # Devrait afficher "Assez bien"
+print(mention(17.5))  # Devrait afficher "Très bien"
+```
+:::
+
+### Niveau 6 : Créer
+
+Pour chaque exercice, le **prototype** de la fonction (nom, paramètres, types, docstring) est donné. Écrivez le corps de la fonction, puis vérifiez-la avec les tests fournis et vos propres cas limites.
+
+:::exercice Valeur absolue (5 min)
+**Sans utiliser** la fonction `abs()` de Python.
+
+```python
+def valeur_absolue(x: float) -> float:
+    """
+    Renvoie la valeur absolue de x, c'est-à-dire x sans son signe.
+
+    Args:
+        x (float): Un nombre.
+    Returns:
+        float: La valeur absolue de x.
+    """
+
+print(valeur_absolue(-4))   # Devrait afficher 4
+print(valeur_absolue(2.5))  # Devrait afficher 2.5
+```
+:::
+
+:::exercice Tarif réduit (5 min)
+Un musée accorde un tarif réduit aux moins de 26 ans et aux 65 ans et plus.
+
+```python
+def a_tarif_reduit(age: int) -> bool:
+    """
+    Indique si une personne a droit au tarif réduit.
+
+    Args:
+        age (int): L'âge de la personne.
+    Returns:
+        bool: True si la personne a moins de 26 ans ou 65 ans et plus, False sinon.
+    """
+
+print(a_tarif_reduit(20))  # Devrait afficher True
+print(a_tarif_reduit(40))  # Devrait afficher False
+print(a_tarif_reduit(65))  # Devrait afficher True
+```
+:::
+
+:::exercice Le plus grand des trois (10 min)
+**Sans utiliser** la fonction `max()` de Python.
+
+```python
+def maximum(a: int, b: int, c: int) -> int:
+    """
+    Renvoie le plus grand des trois nombres a, b et c.
+
+    Args:
+        a (int): Premier nombre.
+        b (int): Deuxième nombre.
+        c (int): Troisième nombre.
+    Returns:
+        int: Le plus grand des trois nombres.
+    """
+
+print(maximum(3, 8, 5))  # Devrait afficher 8
+print(maximum(9, 2, 9))  # Devrait afficher 9
+```
+:::
+
+:::exercice Prix pour une famille (5 min)
+**En réutilisant** la fonction `prix_place` du niveau 5.
+
+```python
+def prix_famille(age1: int, age2: int, age3: int) -> float:
+    """
+    Calcule le prix total des places de cinéma pour trois personnes.
+
+    Args:
+        age1 (int): Âge de la première personne.
+        age2 (int): Âge de la deuxième personne.
+        age3 (int): Âge de la troisième personne.
+    Returns:
+        float: Le prix total des trois places.
+    """
+
+print(prix_famille(40, 38, 12))  # Devrait afficher 26.5
+```
+:::
+
+:::exercice Année bissextile (15 min)
+Une année est bissextile (elle a un 29 février) si elle est divisible par 4 mais pas par 100, **ou** si elle est divisible par 400.
+
+```python
+def est_bissextile(annee: int) -> bool:
+    """
+    Indique si une année est bissextile.
+
+    Args:
+        annee (int): L'année à tester.
+    Returns:
+        bool: True si l'année est bissextile, False sinon.
+    """
+
+print(est_bissextile(2024))  # Devrait afficher True
+print(est_bissextile(1900))  # Devrait afficher False
+print(est_bissextile(2000))  # Devrait afficher True
+print(est_bissextile(2026))  # Devrait afficher False
+```
+:::

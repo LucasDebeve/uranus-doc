@@ -1,0 +1,229 @@
+---
+title: Exercices
+sidebar_label: 🔭​ Exercices
+description: Exercices combinant conditions et boucles en Python
+sidebar_position: 4
+---
+
+# Exercices : conditions et boucles
+
+:::objectifs
+- Combiner une condition et une boucle dans une même fonction
+- Mobiliser les variables, les opérateurs et les fonctions
+:::
+
+:::methode Tester sa fonction
+Testez chaque fonction avec `print()` sur **plusieurs valeurs**, en particulier les **cas limites** : `0`, `1`, la dernière valeur de la boucle, ou la valeur exacte où la condition change.
+:::
+
+:::exercice Compter les nombres pairs (5 min)
+Remplacer les `...` pour que la fonction compte les nombres pairs compris entre 1 et `n` (inclus).
+
+```python
+def nb_pairs(n: int) -> int:
+    compteur = 0
+    for i in range(1, n + 1):
+        if ...:
+            compteur = ...
+    return compteur
+
+print(nb_pairs(10))  # Devrait afficher 5
+print(nb_pairs(7))   # Devrait afficher 3
+```
+:::
+
+:::exercice Compter une lettre (5 min)
+Remplacer les `...` pour que la fonction compte le nombre de fois où `lettre` apparaît dans `mot`.
+
+```python
+def nb_occurrences(mot: str, lettre: str) -> int:
+    compteur = ...
+    for caractere in ...:
+        if ...:
+            compteur = compteur + 1
+    return compteur
+
+print(nb_occurrences("trésor", "r"))  # Devrait afficher 2
+print(nb_occurrences("pirate", "z"))  # Devrait afficher 0
+```
+:::
+
+:::exercice Fizz Buzz (8 min)
+Compléter la fonction pour qu'elle affiche les nombres de 1 à `n`, en remplaçant :
+- les multiples de 15 par `"FizzBuzz"` ;
+- les multiples de 3 par `"Fizz"` ;
+- les multiples de 5 par `"Buzz"`.
+
+```python
+def fizz_buzz(n: int) -> None:
+    for i in range(1, n + 1):
+        if i % 15 == 0:
+            print("FizzBuzz")
+        # À compléter
+
+fizz_buzz(15)
+# Devrait afficher :
+# 1
+# 2
+# Fizz
+# 4
+# Buzz
+# Fizz
+# ...
+# 14
+# FizzBuzz
+```
+
+Pourquoi faut-il tester les multiples de 15 **en premier** ?
+:::
+
+:::exercice Suite de Syracuse (8 min)
+On part d'un entier `n`. Tant que `n` est différent de 1 :
+- si `n` est pair, on le divise par 2 ;
+- sinon, on le multiplie par 3 et on ajoute 1.
+
+On remarque que l'on finit toujours par arriver à 1. Compléter la fonction pour qu'elle compte le nombre d'étapes nécessaires.
+
+```python
+def syracuse(n: int) -> int:
+    etapes = 0
+    while ...:
+        if ...:
+            n = ...
+        else:
+            n = ...
+        etapes = ...
+    return etapes
+
+print(syracuse(6))  # Devrait afficher 8 : 6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1
+print(syracuse(1))  # Devrait afficher 0
+```
+:::
+
+:::exercice Somme des multiples de 3 ou 5 (8 min)
+```python
+def somme_multiples(n: int) -> int:
+    """
+    Calcule la somme des entiers strictement inférieurs à n
+    qui sont multiples de 3 ou de 5.
+
+    Args:
+        n (int): La borne (exclue).
+    Returns:
+        int: La somme des multiples de 3 ou de 5 inférieurs à n.
+    """
+
+print(somme_multiples(10))  # Devrait afficher 23 : 3 + 5 + 6 + 9
+print(somme_multiples(20))  # Devrait afficher 78
+```
+:::
+
+:::exercice Ligne alternée (10 min)
+```python
+def ligne_alternee(n: int) -> str:
+    """
+    Construit une chaîne de n caractères alternant "+" et "-",
+    en commençant par "+".
+
+    Args:
+        n (int): La longueur de la chaîne.
+    Returns:
+        str: La chaîne alternée.
+    """
+
+print(ligne_alternee(5))  # Devrait afficher +-+-+
+print(ligne_alternee(4))  # Devrait afficher +-+-
+```
+:::
+
+:::exercice La marche du pirate (10 min)
+Un pirate part de la position 0. À chaque pas numéro `i` (de 1 à `n`) :
+- si `i` est un multiple de 3, une vague le fait **reculer** de 1 ;
+- sinon, il **avance** de 2.
+
+```python
+def position_pirate(n: int) -> int:
+    """
+    Calcule la position du pirate après n pas.
+
+    Args:
+        n (int): Le nombre de pas.
+    Returns:
+        int: La position finale du pirate.
+    """
+
+print(position_pirate(3))  # Devrait afficher 3 : 2, puis 4, puis 3
+print(position_pirate(6))  # Devrait afficher 6
+```
+:::
+
+:::exercice Nombre de diviseurs (10 min)
+Un diviseur de `n` est un entier `d` entre 1 et `n` tel que le reste de la division de `n` par `d` vaut 0.
+
+```python
+def nb_diviseurs(n: int) -> int:
+    """
+    Compte les diviseurs d'un entier strictement positif.
+
+    Args:
+        n (int): Un entier strictement positif.
+    Returns:
+        int: Le nombre de diviseurs de n.
+    """
+
+print(nb_diviseurs(12))  # Devrait afficher 6 : 1, 2, 3, 4, 6, 12
+print(nb_diviseurs(7))   # Devrait afficher 2 : 1, 7
+```
+:::
+
+:::exercice Nombres premiers (15 min)
+Un nombre premier est un entier qui a **exactement deux diviseurs** : 1 et lui-même. Par exemple 2, 3, 5 et 7 sont premiers, mais pas 1 ni 9.
+
+**En réutilisant** la fonction `nb_diviseurs`, écrire les deux fonctions suivantes.
+
+```python
+def est_premier(n: int) -> bool:
+    """
+    Indique si n est un nombre premier.
+
+    Args:
+        n (int): Un entier strictement positif.
+    Returns:
+        bool: True si n est premier, False sinon.
+    """
+
+def nb_premiers(n: int) -> int:
+    """
+    Compte les nombres premiers compris entre 1 et n (inclus).
+
+    Args:
+        n (int): Un entier strictement positif.
+    Returns:
+        int: Le nombre de nombres premiers inférieurs ou égaux à n.
+    """
+
+print(est_premier(7))    # Devrait afficher True
+print(est_premier(9))    # Devrait afficher False
+print(nb_premiers(10))   # Devrait afficher 4 : 2, 3, 5, 7
+```
+:::
+
+:::exercice Compter un chiffre (15 min)
+_Indice : `n % 10` donne le dernier chiffre de `n`, et `n // 10` le supprime._
+
+```python
+def nb_fois_chiffre(n: int, chiffre: int) -> int:
+    """
+    Compte le nombre de fois où un chiffre apparaît dans un entier positif.
+
+    Args:
+        n (int): Un entier strictement positif.
+        chiffre (int): Un chiffre entre 0 et 9.
+    Returns:
+        int: Le nombre d'apparitions de chiffre dans n.
+    """
+
+print(nb_fois_chiffre(2026, 2))  # Devrait afficher 2
+print(nb_fois_chiffre(2026, 5))  # Devrait afficher 0
+```
+:::

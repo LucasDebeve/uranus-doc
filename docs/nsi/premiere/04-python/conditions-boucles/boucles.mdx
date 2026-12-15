@@ -1,0 +1,428 @@
+---
+title: Boucles
+sidebar_label: Boucles for et while
+description: Répéter des instructions avec les boucles for et while
+sidebar_position: 3
+---
+
+import Highlight from '@site/src/components/Markdown/Highlight';
+import Figure from '@site/src/components/Markdown/Figure';
+import QCM from '@site/src/components/Entraineurs/QCM';
+
+# Boucles
+
+## Définition
+
+Vous avez trouvé une vieille carte au trésor. Au dos, deux instructions :
+
+1. Depuis le vieux chêne, **faire 25 pas vers le Nord**.
+2. Puis **avancer vers l'Est tant que** la rivière n'est pas atteinte. Creuser.
+
+<Figure
+  src={require('./images/carte-tresor.png').default}
+  alt="Carte au trésor : 25 pas vers le Nord depuis un chêne, puis des pas vers l'Est jusqu'à la rivière, où se trouve le trésor."
+  legende="Deux façons de répéter une action : un nombre de fois connu, ou tant qu'une condition est vraie."
+  largeur={560}
+/>
+
+Dans les deux cas, on <Highlight>répète la même action</Highlight> : faire un pas. Personne n'écrirait « faire un pas » 25 fois à la suite ! En programmation, on utilise pour cela une **boucle**.
+
+Les deux instructions ne sont pourtant pas de la même nature :
+
+- ① **On sait combien de fois** répéter : 25 fois. C'est la boucle `for`.
+- ② **On ne sait pas combien de fois** : on répète tant que la rivière n'est pas atteinte. C'est la boucle `while`.
+
+:::vocabulaire
+- **Boucle** : structure qui répète un bloc d'instructions.
+- **Corps de la boucle** : instructions répétées.
+- **Itération** (ou tour de boucle) : une exécution du corps de la boucle.
+:::
+
+:::exercice Exercice (3 min)
+Pour chaque phrase, indiquer l'action répétée et si l'on connaît à l'avance le nombre de répétitions.
+
+1. Faire 3 tours de piste.
+2. Remuer la sauce jusqu'à ce qu'elle épaississe.
+3. Distribuer 5 cartes à chaque joueur.
+:::
+
+## La boucle `for` : « Répéter n fois »
+
+La première instruction de la carte s'écrit en Python :
+
+```python
+for i in range(25):
+    faire_un_pas("Nord")
+```
+
+`range(25)` produit les nombres de `0` à `24` : il y en a bien **25**. À chaque tour, la **variable de boucle** `i` prend la valeur suivante.
+
+```python
+for i in range(4):
+    print("Pas numéro", i)
+```
+
+```
+Pas numéro 0
+Pas numéro 1
+Pas numéro 2
+Pas numéro 3
+```
+
+:::retenir
+- Comme pour les conditions, la ligne du `for` se termine par <Highlight>deux-points `:`</Highlight> et le corps est <Highlight>indenté</Highlight> de 4 espaces.
+- `range(n)` va de `0` à `n - 1` : <Highlight>la valeur `n` est exclue</Highlight>.
+:::
+
+On peut aussi choisir le début et le pas de `range` :
+
+| Appel | Valeurs produites | Signification |
+| --- | --- | --- |
+| `range(5)` | 0, 1, 2, 3, 4 | de 0 à 5 exclu |
+| `range(2, 6)` | 2, 3, 4, 5 | de 2 à 6 exclu |
+| `range(0, 10, 3)` | 0, 3, 6, 9 | de 0 à 10 exclu, de 3 en 3 |
+
+Une boucle `for` peut aussi parcourir les caractères d'une chaîne :
+
+```python
+for lettre in "OR":
+    print(lettre)  # Affiche O, puis R
+```
+
+### Accumuler un résultat
+
+Pour calculer un total avec une boucle, on utilise une variable qui **accumule** le résultat à chaque tour. Par exemple, la somme `1 + 2 + 3 + 4 + 5` :
+
+```python
+somme = 0                  # 1. On initialise AVANT la boucle
+for i in range(1, 6):
+    somme = somme + i      # 2. On ajoute à chaque tour
+print(somme)               # 3. On utilise le résultat APRÈS la boucle : 15
+```
+
+| Tour | `i` | `somme` après le tour |
+| :---: | :---: | :---: |
+| 1 | 1 | 1 |
+| 2 | 2 | 3 |
+| 3 | 3 | 6 |
+| 4 | 4 | 10 |
+| 5 | 5 | 15 |
+
+:::methode L'accumulateur
+1. **Initialiser** la variable avant la boucle (`0` pour une somme, `1` pour un produit, `""` pour une chaîne).
+2. **La mettre à jour** dans le corps de la boucle.
+3. **L'utiliser** après la boucle (`print`, `return`…).
+:::
+
+:::exercice Exercice (3 min)
+Que vaut `total` à la fin de ce programme ? Compléter un tableau comme ci-dessus pour le vérifier.
+
+```python
+total = 0
+for i in range(3):
+    total = total + 10
+```
+:::
+
+## La boucle `while` : « Tant que »
+
+Pour la seconde instruction, on ne sait pas combien de pas faire : on répète **tant que** la rivière n'est pas atteinte.
+
+```python
+while pas_a_la_riviere():
+    faire_un_pas("Est")
+creuser()
+```
+
+<Figure
+  src={require('./images/boucle-while.png').default}
+  alt="Organigramme : tant que la rivière n'est pas atteinte, faire un pas vers l'Est et recommencer ; sinon, creuser."
+  legende="La condition est testée avant chaque tour. Dès qu'elle est fausse, on sort de la boucle."
+  largeur={480}
+/>
+
+Un exemple concret : on compte les pas jusqu'à la rivière, située à 40 mètres, avec des pas de 0,7 mètre.
+
+```python
+distance = 0
+nb_pas = 0
+while distance < 40:
+    distance = distance + 0.7
+    nb_pas = nb_pas + 1
+print(nb_pas)  # Affiche 58
+```
+
+:::retenir
+- La condition est testée <Highlight>avant chaque tour</Highlight>. Si elle est fausse dès le départ, le corps n'est jamais exécuté.
+- Le corps doit <Highlight>modifier une variable de la condition</Highlight>. Sinon, la condition reste vraie pour toujours.
+:::
+
+:::danger La boucle infinie
+```python
+distance = 0
+nb_pas = 0
+while distance < 40:
+    nb_pas = nb_pas + 1   # distance ne change jamais !
+```
+`distance` vaut toujours `0` : la boucle ne s'arrête jamais. Pour arrêter un programme bloqué, appuyer sur <kbd>Ctrl</kbd> + <kbd>C</kbd>.
+:::
+
+:::exercice Exercice (3 min)
+Combien de tours fait cette boucle ? Quelle est la valeur de `n` à la fin ?
+
+```python
+n = 1
+while n < 20:
+    n = n * 2
+```
+:::
+
+## Récapitulatif
+
+| Langage naturel | Python | Quand l'utiliser ? | Exemple de la carte |
+| --- | --- | --- | --- |
+| Répéter n fois | `for i in range(n):` | On **connaît** le nombre de répétitions | Faire 25 pas vers le Nord |
+| Tant que… | `while condition:` | On **ne connaît pas** le nombre de répétitions | Avancer tant que la rivière n'est pas atteinte |
+
+:::retenir
+- Les lignes `for` et `while` se terminent par `:` et leur corps est indenté de 4 espaces.
+- `range(n)` produit les entiers de `0` à `n - 1`.
+- Dans un `while`, le corps doit faire évoluer la condition, sinon la boucle est infinie.
+- Pour calculer un total : initialiser avant la boucle, mettre à jour dedans, utiliser après.
+:::
+
+## Exercices
+
+### Niveau 1 : Connaître
+
+<QCM
+  question="Quelles valeurs prend i dans : for i in range(4) ?"
+  choices={[
+    { label: "0, 1, 2, 3", isCorrect: true },
+    { label: "1, 2, 3, 4", isCorrect: false },
+    { label: "0, 1, 2, 3, 4", isCorrect: false },
+    { label: "4", isCorrect: false },
+  ]}
+  explanation="range(4) commence à 0 et s'arrête juste avant 4 : il produit 4 valeurs, de 0 à 3."
+  theme="serieux"
+/>
+
+<QCM
+  question="Quelle boucle utiliser quand on ne connaît pas à l'avance le nombre de répétitions ?"
+  choices={[
+    { label: "while", isCorrect: true },
+    { label: "for", isCorrect: false },
+    { label: "Aucune : c'est impossible", isCorrect: false },
+  ]}
+  explanation="La boucle while répète tant qu'une condition est vraie, sans connaître le nombre de tours. La boucle for répète un nombre de fois connu."
+  theme="serieux"
+/>
+
+<QCM
+  question="Pourquoi une boucle while peut-elle ne jamais s'arrêter ?"
+  choices={[
+    { label: "Le corps de la boucle ne modifie pas la condition", isCorrect: true },
+    { label: "Il manque un range", isCorrect: false },
+    { label: "La condition est fausse dès le départ", isCorrect: false },
+    { label: "Le corps contient un print", isCorrect: false },
+  ]}
+  explanation="Si rien ne change dans la condition, elle reste vraie pour toujours : c'est une boucle infinie. Si elle est fausse dès le départ, la boucle ne fait simplement aucun tour."
+  theme="serieux"
+/>
+
+### Niveau 2 : Comprendre
+
+:::exercice Prédire le résultat (5 min)
+Sans exécuter le code, prédire ce qu'affiche chaque programme.
+
+```python
+# Programme A
+for i in range(1, 4):
+    print(i * 10)
+
+# Programme B
+compteur = 10
+while compteur > 0:
+    compteur = compteur - 3
+print(compteur)
+```
+:::
+
+### Niveau 3 : Identifier
+
+:::exercice Choisir la bonne boucle (5 min)
+Pour chaque situation, indiquer la boucle adaptée (`for` ou `while`) et écrire sa première ligne en Python.
+
+1. Afficher 10 fois « Bonjour ».
+2. Doubler une somme d'argent tant qu'elle est inférieure à 1000 €.
+3. Afficher les nombres pairs de 0 à 20.
+:::
+
+### Niveau 4 : Analyser
+
+:::exercice Trouver les erreurs (5 min)
+Cette fonction doit renvoyer `1 + 2 + … + n`, mais elle contient **3 erreurs**. Les repérer, puis corriger la fonction et vérifier sur machine que `somme_jusqua(4)` renvoie bien `10`.
+
+```python
+def somme_jusqua(n: int) -> int:
+    for i in range(1, n)
+        total = total + i
+    return total
+```
+:::
+
+### Niveau 5 : Compléter
+
+:::methode Tester sa fonction
+Testez chaque fonction avec `print()` sur **plusieurs valeurs**, en particulier les **cas limites** : `0`, `1`, ou la dernière valeur de la boucle. C'est là que se cachent la plupart des erreurs, comme un `range` qui s'arrête un tour trop tôt.
+:::
+
+:::exercice Table de multiplication (5 min)
+Remplacer les `...` pour que la fonction affiche la table de multiplication de `n`, de 1 à 10.
+
+```python
+def table(n: int) -> None:
+    for i in range(..., ...):
+        print(f"{n} x {i} = {...}")
+
+table(7)
+# Devrait afficher :
+# 7 x 1 = 7
+# 7 x 2 = 14
+# ...
+# 7 x 10 = 70
+```
+:::
+
+:::exercice Compte à rebours (5 min)
+Remplacer les `...` pour que la fonction affiche un compte à rebours, puis « Décollage ! ».
+
+```python
+def compte_a_rebours(n: int) -> None:
+    while ...:
+        print(n)
+        n = ...
+    print("Décollage !")
+
+compte_a_rebours(3)
+# Devrait afficher :
+# 3
+# 2
+# 1
+# Décollage !
+```
+:::
+
+:::exercice Puissance (8 min)
+Compléter la fonction pour qu'elle calcule $x^n$ en multipliant `x` par lui-même `n` fois, **sans utiliser** l'opérateur `**`.
+
+```python
+def puissance(x: int, n: int) -> int:
+    resultat = ...
+    for i in range(n):
+        # À compléter
+    return resultat
+
+print(puissance(2, 5))  # Devrait afficher 32
+print(puissance(7, 0))  # Devrait afficher 1
+```
+:::
+
+### Niveau 6 : Créer
+
+Pour chaque exercice, le **prototype** de la fonction (nom, paramètres, types, docstring) est donné. Écrivez le corps de la fonction, puis vérifiez-la avec les tests fournis et vos propres cas limites.
+
+:::exercice Escalier d'étoiles (8 min)
+```python
+def escalier(n: int) -> None:
+    """
+    Affiche un escalier de n marches : la marche numéro k contient k étoiles.
+
+    Args:
+        n (int): Le nombre de marches.
+    """
+
+escalier(4)
+# Devrait afficher :
+# *
+# **
+# ***
+# ****
+```
+:::
+
+:::exercice Factorielle (8 min)
+La factorielle de `n`, notée $n!$, est le produit $1 \times 2 \times 3 \times \dots \times n$. Par convention, $0! = 1$.
+
+```python
+def factorielle(n: int) -> int:
+    """
+    Calcule la factorielle de n.
+
+    Args:
+        n (int): Un entier positif ou nul.
+    Returns:
+        int: Le produit 1 x 2 x ... x n.
+    """
+
+print(factorielle(5))  # Devrait afficher 120
+print(factorielle(0))  # Devrait afficher 1
+```
+:::
+
+:::exercice Placement à la banque (10 min)
+Un capital placé à 3 % par an est multiplié par `1.03` chaque année.
+
+```python
+def annees_pour_doubler(capital: float) -> int:
+    """
+    Calcule le nombre d'années nécessaires pour que le capital double,
+    avec un placement à 3 % par an.
+
+    Args:
+        capital (float): Le capital de départ, en euros.
+    Returns:
+        int: Le nombre d'années pour atteindre au moins le double du capital.
+    """
+
+print(annees_pour_doubler(1000))  # Devrait afficher 24
+```
+:::
+
+:::exercice Nombre de chiffres (10 min)
+_Indice : `n // 10` supprime le dernier chiffre de `n`. Combien de fois peut-on le faire avant d'arriver à un nombre à un seul chiffre ?_
+
+```python
+def nombre_de_chiffres(n: int) -> int:
+    """
+    Compte le nombre de chiffres d'un entier positif.
+
+    Args:
+        n (int): Un entier positif ou nul.
+    Returns:
+        int: Le nombre de chiffres de n.
+    """
+
+print(nombre_de_chiffres(2026))  # Devrait afficher 4
+print(nombre_de_chiffres(7))     # Devrait afficher 1
+```
+:::
+
+:::exercice Somme des chiffres (15 min)
+_Indice : `n % 10` donne le dernier chiffre de `n`, et `n // 10` le supprime._
+
+```python
+def somme_des_chiffres(n: int) -> int:
+    """
+    Calcule la somme des chiffres d'un entier positif.
+
+    Args:
+        n (int): Un entier positif ou nul.
+    Returns:
+        int: La somme des chiffres de n.
+    """
+
+print(somme_des_chiffres(2026))  # Devrait afficher 10
+print(somme_des_chiffres(999))   # Devrait afficher 27
+```
+:::
