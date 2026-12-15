@@ -1,0 +1,613 @@
+/* ===== Éditeur Python =====
+   Couleurs proches des blocs de code du site (GitHub en clair, Dracula en sombre),
+   ajustées pour un contraste d'au moins 4,5:1 sur leur fond. */
+.editor {
+  --py-bg: #f6f8fa;
+  --py-text: #24292f;
+  --py-gutter-bg: #eef1f5;
+  --py-gutter-text: #57606a;
+  --py-border: var(--ifm-color-emphasis-200);
+  --py-active-line: rgb(11 114 133 / 0.07);
+  --py-selection: rgb(11 114 133 / 0.22);
+  --py-caret: #0b7285;
+  --py-bracket: rgb(11 114 133 / 0.15);
+  --py-bracket-border: rgb(11 114 133 / 0.5);
+  --py-keyword: #cf222e;
+  --py-string: #0a3069;
+  --py-number: #0550ae;
+  --py-comment: #57606a;
+  --py-function: #8250df;
+  --py-class: #953800;
+  --py-builtin: #0550ae;
+  --py-operator: #24292f;
+  --py-error: #b42318;
+  --py-error-line: rgb(180 35 24 / 0.1);
+  --py-ok: #1e7e34;
+  --py-ok-bg: #e6f4ea;
+  --py-ko: #b42318;
+  --py-ko-bg: #fdecea;
+
+  margin: 1.5rem 0;
+  border: 1.5px solid var(--uranus-border-strong);
+  border-radius: 12px;
+  background: var(--ifm-background-surface-color);
+  overflow: hidden;
+}
+
+:global(html[data-theme='dark']) .editor {
+  --py-bg: #22232e;
+  --py-text: #f8f8f2;
+  --py-gutter-bg: #1c1d26;
+  --py-gutter-text: #9ea3c0;
+  --py-border: #3a3c4e;
+  --py-active-line: rgb(125 227 225 / 0.07);
+  --py-selection: rgb(125 227 225 / 0.22);
+  --py-caret: #7de3e1;
+  --py-bracket: rgb(125 227 225 / 0.15);
+  --py-bracket-border: rgb(125 227 225 / 0.5);
+  --py-keyword: #ff79c6;
+  --py-string: #f1fa8c;
+  --py-number: #bd93f9;
+  --py-comment: #9ea8d4;
+  --py-function: #50fa7b;
+  --py-class: #8be9fd;
+  --py-builtin: #8be9fd;
+  --py-operator: #f8f8f2;
+  --py-error: #ff8a80;
+  --py-error-line: rgb(255 138 128 / 0.12);
+  --py-ok: #5fd37a;
+  --py-ok-bg: rgb(95 211 122 / 0.12);
+  --py-ko: #ff8a80;
+  --py-ko-bg: rgb(255 138 128 / 0.12);
+}
+
+.editor:focus-within {
+  border-color: var(--ifm-color-primary);
+}
+
+/* ===== En-tête ===== */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--py-border);
+}
+
+.kicker {
+  color: var(--ifm-color-primary);
+  font-family: var(--ifm-heading-font-family);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 700;
+}
+
+.runtime {
+  margin-left: auto;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.8rem;
+}
+
+.runtime::before {
+  content: '';
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.runtime-ready::before {
+  background: var(--py-ok);
+}
+
+.runtime-loading::before {
+  background: var(--uranus-accent);
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+.runtime-error {
+  color: var(--py-ko);
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.3;
+  }
+}
+
+/* ===== Code ===== */
+.code {
+  position: relative;
+  background: var(--py-bg);
+}
+
+.code :global(.cm-editor) {
+  /* Le focus est signalé par le cadre (.editor:focus-within) et par le curseur. */
+  outline: none;
+}
+
+/* Affiché avant le chargement de l'éditeur : mêmes dimensions pour éviter un saut. */
+.fallback {
+  max-height: var(--py-max-height);
+  margin: 0;
+  padding: 0.75rem 1rem 0.75rem 3.6rem;
+  border-radius: 0;
+  background: var(--py-bg);
+  color: var(--py-text);
+  font-size: var(--ifm-code-font-size);
+  line-height: 1.6;
+  overflow: auto;
+}
+
+.fallback code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.host:empty {
+  display: none;
+}
+
+/* ===== Entrées (input) ===== */
+.inputs {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--py-border);
+}
+
+.inputsLabel {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.inputsHint {
+  margin-left: 0.4rem;
+  color: var(--ifm-color-emphasis-700);
+  font-weight: 400;
+}
+
+.inputsField {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 1.5px solid var(--uranus-border-strong);
+  border-radius: 8px;
+  background: var(--py-bg);
+  color: var(--py-text);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: var(--ifm-code-font-size);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.inputsField:focus-visible {
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 1px;
+}
+
+/* ===== Boutons ===== */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--py-border);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.85rem;
+  border: 1.5px solid var(--uranus-border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ifm-font-color-base);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.runButton,
+.runButton:hover:not(:disabled) {
+  border-color: var(--ifm-color-primary);
+  background: var(--ifm-color-primary);
+  color: var(--uranus-on-primary);
+}
+
+.runButton:hover:not(:disabled) {
+  background: var(--ifm-color-primary-dark);
+  color: var(--uranus-on-primary);
+}
+
+:global(html[data-theme='dark']) .runButton,
+:global(html[data-theme='dark']) .runButton:hover:not(:disabled) {
+  color: var(--uranus-night);
+}
+
+.stopButton,
+.stopButton:hover:not(:disabled) {
+  border-color: var(--py-ko);
+  color: var(--py-ko);
+}
+
+.stopButton:hover:not(:disabled) {
+  background: var(--py-ko-bg);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.shortcut {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.8rem;
+}
+
+.draft {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.85rem;
+}
+
+/* ===== Sortie ===== */
+.output {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0 1rem 0.75rem;
+}
+
+/* Les blocs larges (traceback) défilent au lieu d'élargir la sortie. */
+.output > * {
+  min-width: 0;
+}
+
+.console {
+  max-height: 22em;
+  min-height: 2.5em;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--py-border);
+  border-radius: 8px;
+  background: var(--py-bg);
+  color: var(--py-text);
+  font-size: var(--ifm-code-font-size);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+
+.console:focus-visible {
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 1px;
+}
+
+.stdout {
+  color: var(--py-text);
+}
+
+.stderr {
+  color: var(--py-ko);
+}
+
+/* Valeur lue par input() : mise en évidence comme une saisie au clavier. */
+.stdin {
+  color: var(--ifm-color-primary);
+  font-weight: 700;
+}
+
+.notice,
+.silent {
+  color: var(--ifm-color-emphasis-700);
+  font-style: italic;
+}
+
+.silent {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.panel {
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid;
+  border-radius: 8px;
+}
+
+.panelError {
+  border-color: var(--py-ko);
+  background: var(--py-ko-bg);
+}
+
+.panelOk {
+  border-color: var(--py-ok);
+  background: var(--py-ok-bg);
+}
+
+.panelTitle {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+
+.panelText {
+  margin: 0.5rem 0 0;
+}
+
+.traceback {
+  margin: 0;
+  padding: 0 0 0.25rem;
+  background: none;
+  color: var(--py-ko);
+  font-size: var(--ifm-code-font-size);
+  /* Pas de retour à la ligne : les repères ~~~^ de Python restent sous le code qu'ils désignent. */
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.linkButton {
+  margin-top: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ifm-color-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.tests {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tests li {
+  display: grid;
+  grid-template-columns: 1.2em minmax(0, 1fr);
+  align-items: baseline;
+  margin: 0;
+}
+
+.testIcon {
+  font-weight: 700;
+}
+
+.testBody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  min-width: 0;
+}
+
+.testBody code {
+  overflow-wrap: anywhere;
+}
+
+.testOk .testIcon {
+  color: var(--py-ok);
+}
+
+.testKo .testIcon {
+  color: var(--py-ko);
+}
+
+.testDetail {
+  color: var(--ifm-color-emphasis-800);
+  font-size: 0.9rem;
+}
+
+/* ===== Tableau de suivi des variables ===== */
+.traceWrapper {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.traceScroll {
+  max-height: 22em;
+  border: 1px solid var(--py-border);
+  border-radius: 8px;
+  overflow: auto;
+}
+
+.traceScroll:focus-visible {
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 1px;
+}
+
+/* Remplace la mise en forme des tableaux du thème (bandes, bordures, largeur). */
+.trace {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--ifm-code-font-size);
+}
+
+.trace tr,
+.trace tr:nth-child(2n) {
+  border: 0;
+  background: none;
+}
+
+.trace th,
+.trace td {
+  padding: 0.25rem 0.7rem;
+  border: 0;
+  border-bottom: 1px solid var(--py-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.trace tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* En-tête visible pendant le défilement. */
+.trace thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--py-gutter-bg);
+  font-weight: 700;
+}
+
+.trace tbody th {
+  color: var(--py-gutter-text);
+  font-weight: 400;
+}
+
+/* Étape et ligne : nombres centrés sous leur titre. */
+.trace tr > :nth-child(-n + 2) {
+  width: 1%;
+  text-align: center;
+}
+
+.trace code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.traceLine {
+  padding: 0 0.2rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ifm-color-primary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.traceLine:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+}
+
+.traceScope {
+  color: var(--py-function);
+  font-family: var(--ifm-font-family-monospace);
+}
+
+.traceValue {
+  font-family: var(--ifm-font-family-monospace);
+}
+
+.traceChanged {
+  color: var(--py-caret);
+  font-weight: 700;
+}
+
+.traceSame {
+  color: var(--ifm-color-emphasis-700);
+}
+
+.traceOutput {
+  font-family: var(--ifm-font-family-monospace);
+}
+
+.traceLegend {
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.85rem;
+}
+
+/* ===== Ligne d'état (annoncée aux lecteurs d'écran) ===== */
+.status {
+  margin: 0;
+  padding: 0 1rem 0.7rem;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.85rem;
+}
+
+.statusEmpty {
+  padding: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .runtime-loading::before {
+    animation: none;
+  }
+}
+
+:global(html[data-a11y-motion='reduce']) .spinner,
+:global(html[data-a11y-motion='reduce']) .runtime-loading::before {
+  animation: none;
+}
+
+@media print {
+  .editor {
+    break-inside: avoid;
+  }
+
+  /* Les numéros de ligne sont placés d'après les mesures faites à l'écran : faux à l'impression. */
+  .code :global(.cm-gutters) {
+    display: none;
+  }
+
+  .code :global(.cm-activeLine) {
+    background: none;
+  }
+
+  /* Le code entier, sans barre de défilement. */
+  .code :global(.cm-scroller),
+  .fallback {
+    max-height: none;
+    overflow: visible;
+  }
+}

@@ -4,6 +4,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import sidebarItemsGenerator from './sidebarItemsGenerator';
+import {PYODIDE_STATIC_DIR} from './src/plugins/pyodide';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -32,6 +33,9 @@ const config: Config = {
   projectName: 'uranus-doc', // Usually your repo name.
   deploymentBranch: 'gh-pages',
   trailingSlash: true,
+
+  // `static/` et les fichiers de Pyodide copiés par src/plugins/pyodide (éditeur Python).
+  staticDirectories: ['static', PYODIDE_STATIC_DIR],
 
   onBrokenLinks: 'throw',
   markdown: {
@@ -131,13 +135,18 @@ const config: Config = {
       '@docusaurus/plugin-pwa',
       {
         offlineModeActivationStrategies: ['appInstalled', 'standalone'],
+        // Compilé par le plugin avec babel-loader : d'où cette dépendance dans package.json (pnpm ne
+        // rend pas accessibles les dépendances des dépendances).
+        swCustom: require.resolve('./src/pwa/sw-custom.js'),
         injectManifestConfig: {
           // Les archives des années passées ne sont pas enregistrées (elles restent accessibles en ligne).
           // Les PDF ne le sont pas non plus : leur extension n'est pas dans la liste du plugin.
-          globIgnores: [`docs/!(${CURRENT_YEAR})/**`],
+          // Pyodide (~12 Mo) non plus : il est mis en cache à sa première utilisation (src/pwa/sw-custom.js).
+          globIgnores: [`docs/!(${CURRENT_YEAR})/**`, 'pyodide/**'],
         },
         pwaHead: [
           {tagName: 'link', rel: 'manifest', href: '/manifest.json'},
+          {tagName: 'meta', name: 'mobile-web-app-capable', content: 'yes'},
           {tagName: 'meta', name: 'apple-mobile-web-app-capable', content: 'yes'},
           {tagName: 'meta', name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent'},
         ],
@@ -145,6 +154,8 @@ const config: Config = {
     ],
     // Applique les réglages d'accessibilité avant le premier affichage (pas de flash).
     './src/plugins/a11y-preferences.ts',
+    // Python exécuté dans la page (composant PythonEditor) : Pyodide servi par le site.
+    './src/plugins/pyodide/index.ts',
     // Chaque cours de l'année en cours est aussi exporté en PDF au build (bouton « Télécharger en PDF »).
     // Réglages et fonctionnement : src/plugins/pdf-export/index.ts.
     [

@@ -91,6 +91,45 @@ flowchart TD
 ```
 ````
 
+## Éditeur Python
+
+`<PythonEditor>` affiche un éditeur où les élèves modifient et exécutent du Python directement dans la page. Python (Pyodide) est servi par le site lui-même : aucun service tiers. Il ne se télécharge (environ 12 Mo, une seule fois grâce au cache) qu'au moment où l'élève clique dans l'éditeur ou sur « Exécuter ».
+
+Usage minimal (les lignes vides autour du bloc sont obligatoires) :
+
+````mdx
+import PythonEditor from '@site/src/components/PythonEditor';
+
+<PythonEditor>
+
+```python
+print("Bonjour")
+```
+
+</PythonEditor>
+````
+
+Toutes les options sont facultatives :
+
+| Option | Par défaut | Rôle |
+| --- | --- | --- |
+| `title` | aucun | Titre au-dessus de l'éditeur. |
+| `tests` | aucun | Expressions vérifiées après le code : `{['aire(2, 3) == 6', 'x > 0']}`. Pour `a == b`, la valeur obtenue est affichée en cas d'échec. Les flottants sont comparés avec une tolérance. |
+| `prelude` | aucun | Code exécuté avant celui de l'élève, sans être affiché (`"import math"`, fonctions fournies…). |
+| `inputs` | zone vide si le code contient `input()` | Valeurs lues par `input()`, une par élément : `{['Ada', '16']}`. |
+| `trace` | `false` | Tableau de suivi des variables après l'exécution : valeur de chaque variable après chaque instruction (500 étapes au plus). `trace` suit toutes les variables, `trace={['i', 'somme']}` choisit les colonnes et leur ordre. |
+| `timeout` | `10` | Durée maximale d'une exécution, en secondes (boucle infinie). |
+| `readOnly` | `false` | Exemple à exécuter sans le modifier. |
+| `lineNumbers` | `true` | Numéros de ligne. |
+| `maxLines` | `20` | Hauteur maximale de l'éditeur, en lignes. |
+| `autoRun` | `false` | Exécute le code dès que l'éditeur apparaît à l'écran. |
+| `persist` | `true` | Garde le code modifié par l'élève sur son appareil. |
+| `id` | automatique | Identifiant du brouillon, si deux éditeurs d'une page ont le même code de départ. |
+
+Pour les élèves : Ctrl (ou ⌘) + Entrée exécute ; les erreurs sont expliquées en français, avec la ligne fautive surlignée ; « Arrêter » interrompt un programme ; « Réinitialiser » rétablit le code de départ (annulable avec Ctrl + Z).
+
+Seule la bibliothèque standard de Python est disponible (pas de numpy, matplotlib ni turtle). Code : `src/components/PythonEditor/` (le code Python d'exécution est dans `runner.py`) ; copie de Pyodide : `src/plugins/pyodide/`.
+
 ## Mode vidéoprojecteur
 
 Le bouton « Projeter » en haut de chaque cours (sur ordinateur) passe en plein écran, agrandit le texte et masque les menus, le sommaire et le pied de page. Une petite barre en bas à droite règle la taille du texte (A− / A+). Échap ou « Quitter » revient à l'affichage normal. Le mode reste actif en changeant de cours, jusqu'à la fermeture de l'onglet.

@@ -8,6 +8,7 @@ sidebar_position: 3
 import Highlight from '@site/src/components/Markdown/Highlight';
 import Figure from '@site/src/components/Markdown/Figure';
 import QCM from '@site/src/components/Entraineurs/QCM';
+import PythonEditor from '@site/src/components/PythonEditor';
 
 # Boucles
 
@@ -93,12 +94,18 @@ for lettre in "OR":
 
 Pour calculer un total avec une boucle, on utilise une variable qui **accumule** le résultat à chaque tour. Par exemple, la somme `1 + 2 + 3 + 4 + 5` :
 
+<PythonEditor trace={['i', 'somme']}>
+
 ```python
 somme = 0                  # 1. On initialise AVANT la boucle
 for i in range(1, 6):
     somme = somme + i      # 2. On ajoute à chaque tour
 print(somme)               # 3. On utilise le résultat APRÈS la boucle : 15
 ```
+
+</PythonEditor>
+
+Exécutez ce programme : le **tableau de suivi** montre la valeur des variables après chaque instruction. En ne gardant que la fin de chaque tour, on obtient :
 
 | Tour | `i` | `somme` après le tour |
 | :---: | :---: | :---: |

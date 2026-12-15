@@ -6,6 +6,7 @@ sidebar_position: 2
 ---
 
 import Highlight from '@site/src/components/Markdown/Highlight';
+import PythonEditor from '@site/src/components/PythonEditor';
 
 # Variables et opérateurs en Python
 
@@ -21,12 +22,16 @@ En Python, on peut créer une variable en lui donnant un nom et en lui affectant
 
 Une variable peut être de différents types : entier, flottant, chaîne de caractères, booléen, etc.
 
+<PythonEditor readOnly>
+
 ```python
 prenom = "Alice"
 age = 30
 pi = 3.14
 en_retard = True
 ```
+
+</PythonEditor>
 
 Python possède des règles pour nommer une variable :
 - Le nom d'une variable <Highlight>ne peut pas contenir d'espaces.</Highlight>
@@ -38,31 +43,54 @@ Python possède des règles pour nommer une variable :
 En plus de ces règles que Python impose, il existe des **bonnes pratiques** à respecter pour améliorer la lisibilité et la maintenabilité de son code.
 
 - Utiliser des noms de variables descriptifs et en minuscules.
+
+<PythonEditor readOnly>
+
 ```python
 prenom = "Alice" # ✅
 Prenom = "Bob" # ❌
 ```
 
+</PythonEditor>
+
 - Utiliser le snake_case pour les noms de variables.
+
+<PythonEditor readOnly>
+
 ```python
 nom_utilisateur = "Alice" # ✅
 Prenom = "Bob" # ❌
 ```
+
+</PythonEditor>
+
 - Ne pas utiliser des caractères accentués
+
+<PythonEditor readOnly>
+
 ```python
 prenom = "André" # ✅
 prénom = "Alix" # ❌
 ```
 
+</PythonEditor>
+
 - Éviter les abréviations et les noms de variables trop courts.
+
+<PythonEditor readOnly>
+
 ```python
 nom = "Zidane" # ✅
 n = "Debuchy" # ❌
 ```
 
+</PythonEditor>
+
 - Ne pas appeler 2 variables par le même nom, car la première valeur sera écrasée par la deuxième.
 
 On peut afficher la valeur d'une variable avec la fonction `print()`.
+
+<PythonEditor readOnly>
 
 ```python
 prenom = "Alice"
@@ -70,6 +98,8 @@ print(prenom) # Affiche "Alice"
 age = 30
 print(age) # Affiche 30
 ```
+
+</PythonEditor>
 
 :::retenir
 - Une variable doit respecter des règles de nommage et des bonnes pratiques pour être lisible et compréhensible.
@@ -90,6 +120,8 @@ On peut effectuer des opérations sur les variables avec des opérateurs.
 - `%` : modulo (reste de la division entière)
 - `**` : puissance
 
+<PythonEditor readOnly>
+
 ```python
 a = 10
 b = 3
@@ -102,16 +134,24 @@ print(a % b) # Affiche 1
 print(a ** b) # Affiche 1000
 ```
 
+</PythonEditor>
+
 Nous ne sommes pas obliger d'effectuer des opérations sur des variables mais on peut directement le faire sur des valeurs.
+
+<PythonEditor readOnly>
 
 ```python
 print(10 + 3) # Affiche 13
 ```
 
+</PythonEditor>
+
 ### Sur les chaînes de caractères
 
 - `+` : concaténation
 - `*` : répétition
+
+<PythonEditor readOnly>
 
 ```python
 prenom = "Alice"
@@ -119,7 +159,11 @@ print(prenom + " Dupont") # Affiche "Alice Dupont"
 print(prenom * 3) # Affiche "AliceAliceAlice"
 ```
 
+</PythonEditor>
+
 On ne peut concaténer que des **chaînes de caractères entre elles**. Si on veut concaténer une chaîne de caractères avec un entier ou un flottant, il faut convertir l'entier ou le flottant en chaîne de caractères avec la fonction `str()`.
+
+<PythonEditor readOnly>
 
 ```python
 age = 30
@@ -127,13 +171,19 @@ prenom = "Bob"
 print(prenom + " a " + str(age) + " ans") # Affiche "Bob a 30 ans"
 ```
 
+</PythonEditor>
+
 Ou sinon, on peut utiliser la **f-string** pour concaténer une chaîne de caractères avec un entier ou un flottant.
+
+<PythonEditor readOnly>
 
 ```python
 age = 30
 prenom = "Bob"
 print(f"{prenom} a {age} ans") # Affiche "Bob a 30 ans"
 ```
+
+</PythonEditor>
 
 ### Opérateurs de comparaison
 
@@ -148,11 +198,15 @@ Un opérateur de comparaison compare deux valeurs. Le résultat est toujours un 
 | `<=` | inférieur ou égal à | `5 <= 5` | `True` |
 | `>=` | supérieur ou égal à | `3 >= 5` | `False` |
 
+<PythonEditor readOnly>
+
 ```python
 age = 16
 print(age >= 18) # Affiche False
 print(age == 16) # Affiche True
 ```
+
+</PythonEditor>
 
 :::danger Ne pas confondre `=` et `==`
 - `age = 16` **affecte** la valeur 16 à la variable `age`.
@@ -173,11 +227,15 @@ Les opérateurs logiques permettent de **combiner plusieurs comparaisons**, comm
 | `False` | `True` | `False` | `True` |
 | `False` | `False` | `False` | `False` |
 
+<PythonEditor readOnly>
+
 ```python
 age = 16
 print(age >= 12 and age < 18) # Affiche True : 16 est entre 12 et 18
 print(age < 4 or age >= 65)   # Affiche False : ni l'un ni l'autre
 ```
+
+</PythonEditor>
 
 :::retenir
 - Les opérateurs permettent d'effectuer des opérations sur les variables.

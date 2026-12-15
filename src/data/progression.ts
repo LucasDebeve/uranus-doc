@@ -73,7 +73,7 @@ export const PROGRESSIONS: Record<ProgressionLevel, Progression> = {
       {title: 'Règles de classe', from: '2026-09-01', to: '2026-09-04', kind: 'chapitre', doc: 'nsi/premiere/regles-classe'},
       {title: 'Numération: entier en base b', from: '2026-09-07', to: '2026-10-02', kind: 'chapitre', doc: 'nsi/premiere/representation-donnees/entiers-naturels/objectifs'},
       {title: 'Python : variables, opérateurs et fonctions', from: '2026-09-07', to: '2026-10-02', kind: 'chapitre', doc: 'nsi/premiere/python/variables-op-fonctions'},
-      {title: 'Python : conditions et boucles', from: '2026-10-05', to: '2026-10-09', kind: 'chapitre'},
+      {title: 'Python : conditions et boucles', from: '2026-10-05', to: '2026-10-09', kind: 'chapitre', doc: 'nsi/premiere/python/conditions-boucles'},
       {title: 'TP compétences : tracés mathématiques', from: '2026-10-09', kind: 'evaluation'},
       {title: 'Architecture materielle : montage de PC ?', from: '2026-10-12', to: '2026-10-16', kind: 'chapitre', doc: 'nsi/premiere/architecture/ordinateurs'},
       // fiche de révision sur la numération des entiers positifs 
