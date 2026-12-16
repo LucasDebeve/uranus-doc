@@ -1,0 +1,28 @@
+---
+title: IA prédictive (outils)
+description: Neurone artificiel, règle de classement et arbre de décision, tableau croisé des erreurs.
+# Brouillon pour le futur thème « Intelligence artificielle » : accessible par son adresse,
+# absent du menu, du plan du site et des moteurs de recherche.
+unlisted: true
+---
+
+import Neurone from '@site/src/components/IA/Neurone';
+import ArbreDecision from '@site/src/components/IA/ArbreDecision';
+
+# IA prédictive
+
+## Neurone artificiel
+
+<Neurone />
+
+## Règle écrite, puis arbre de décision
+
+<ArbreDecision profondeurMax={1} />
+
+<ArbreDecision />
+
+## Biais : des groupes peu représentés
+
+<ArbreDecision donnees="fruits" groupes />
+
+<Neurone donnees="messages" groupes ajustementAuto />

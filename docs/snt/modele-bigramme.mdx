@@ -1,0 +1,19 @@
+---
+title: Modèle bigramme
+description: Construire un modèle bigramme à partir d'un corpus, puis générer des textes mot par mot.
+# Brouillon pour le futur thème « Intelligence artificielle » : accessible par son adresse,
+# absent du menu, du plan du site et des moteurs de recherche.
+# unlisted: true
+---
+
+import Bigramme from '@site/src/components/IA/Bigramme';
+
+# Modèle bigramme
+
+<Bigramme />
+
+## Avec une graine et des corpus choisis
+
+Toute la classe obtient les mêmes tirages, dans le même ordre.
+
+<Bigramme corpus={['phrases', 'meteo']} libre={false} graine={2027} />

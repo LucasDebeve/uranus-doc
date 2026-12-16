@@ -2,7 +2,10 @@
   // This file is not used in compilation. It is here just for a nice editor experience.
   "extends": "@docusaurus/tsconfig",
   "compilerOptions": {
-    "baseUrl": "."
+    "baseUrl": ".",
+    // Les modules de calcul (testés directement par Node, sans compilation : tests/unit/)
+    // s'importent entre eux avec leur extension : import … from './hasard.ts'.
+    "allowImportingTsExtensions": true
   },
   "exclude": [".docusaurus", "build"]
 }

@@ -26,6 +26,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Check types
         run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test:unit
       - name: Test build website
         run: pnpm build
       # Le site construit, ouvert dans Chromium : pages sans erreur, éditeur Python fonctionnel.

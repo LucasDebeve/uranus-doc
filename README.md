@@ -64,6 +64,40 @@ Exercices générés au hasard, à refaire à l'infini, avec correction détaill
 
 Pour créer un nouvel entraîneur, partir de `core/Entraineur.tsx` : il gère la question, la vérification, la correction et le score.
 
+## Intelligence artificielle (SNT)
+
+Composants pour le thème sur l'IA (`src/components/IA/`). Tout est calculé dans la page : aucun service d'IA n'est appelé. Les calculs (sans affichage) sont dans des modules testés par `pnpm test:unit`.
+
+### Modèle bigramme
+
+`<Bigramme />` fait suivre aux élèves les trois étapes du programme : choisir un **corpus** (et voir son découpage en jetons), lire le **tableau des mots qui suivent chaque mot** avec leurs fréquences, puis **générer un texte** mot par mot. Chaque tirage au sort est expliqué : la barre de 0 à 100 % est partagée entre les mots possibles, et le nombre tiré tombe dans la zone d'un mot. La vraisemblance du texte obtenu est affichée (« 2 chances sur 9 »), et les textes déjà générés restent listés pour comparer plusieurs générations ou plusieurs corpus.
+
+| Option | Par défaut | Rôle |
+| --- | --- | --- |
+| `corpus` | tous | Corpus proposés : `{['phrases', 'comptine', 'meteo', 'fable', 'poeme']}` (définis dans `corpus.ts`) ou textes de l'enseignant : `{[{titre: 'Nos phrases', texte: '…'}]}`, les deux pouvant se mélanger. |
+| `libre` | `true` | Propose « Mon texte » : l'élève écrit ou colle son propre corpus. |
+| `graine` | aucune | Avec une graine (`graine={2027}`), toute la classe obtient les mêmes tirages, dans le même ordre. |
+| `longueurMax` | `30` | Nombre maximal de jetons d'un texte généré. |
+
+Un jeton est un mot (« l' » et « herbe » sont séparés) ou un signe de fin de phrase (`.`, `!`, `?`) ; les majuscules et les autres signes sont ignorés. Démonstration : page non listée `docs/snt/modele-bigramme.mdx`.
+
+### Classifieurs : neurone, règle et arbre de décision
+
+`<Neurone />` et `<ArbreDecision />` classent des exemples décrits par deux caractéristiques en deux classes. Ils affichent les exemples dans un nuage de points (rond : classe positive, carré : l'autre ; entourés : mal classés), avec les zones de décision en fond, et le **tableau croisé des erreurs** (matrice de confusion) : réalité en lignes, prédiction en colonnes, chaque case avec son effectif et sa part dans la ligne, puis le taux de réussite. On passe des données d'entraînement aux données de test d'un clic.
+
+- **Neurone** : l'élève règle les deux poids et le seuil avec des curseurs ; la formule, la droite de séparation et le nombre d'erreurs suivent en direct. Une section détaille le calcul pour un exemple.
+- **Arbre de décision** : l'élève ajoute des questions (« caractéristique < seuil ? ») et règle leur seuil ; chaque nœud affiche ses effectifs d'entraînement, chaque feuille prédit la classe la plus fréquente. Avec `profondeurMax={1}`, c'est une **règle écrite** (une seule question).
+
+| Option | Composant | Par défaut | Rôle |
+| --- | --- | --- | --- |
+| `donnees` | les deux | `'animaux'` | Jeu de données : `'animaux'` (chat ou chien), `'fruits'` (pomme mûre ? les pommes vertes sont peu représentées à l'entraînement), `'messages'` (message indésirable ? les lettres d'information sont peu représentées). Ou un jeu fourni (type `JeuDeDonnees` de `src/components/IA/commun/donnees.ts`). |
+| `groupes` | les deux | `false` | Résultats **par groupe** (taux de réussite, présence à l'entraînement, tableau de chaque groupe) et mise en évidence d'un groupe : pour l'activité sur les biais (`fruits`, `messages`). |
+| `profondeurMax` | arbre | `3` | Nombre maximal de questions successives ; `1` pour une règle écrite. |
+| `ajustementAuto` | neurone | `false` | Bouton « Ajuster automatiquement » : l'outil cherche lui-même les poids et le seuil (l'entraînement est hors programme, mais un outil qui le fait peut être utilisé). |
+| `depart` | neurone | selon le jeu | Poids et seuil de départ : `{{poids: [0.5, 0.5], seuil: 40}}`. |
+
+Les données sont inventées et toujours identiques (tirées avec une graine fixe) : les résultats d'une classe se comparent. `<TableauErreurs comptage={{vraisPositifs: 12, fauxNegatifs: 3, fauxPositifs: 1, vraisNegatifs: 14}} classes={{positif: 'Chien', negatif: 'Chat'}} />` (dans `commun/`) affiche seul un tableau croisé des erreurs, par exemple pour une correction. Démonstration : page non listée `docs/snt/ia-predictive.mdx`.
+
 ## Fiches de révision
 
 Un fichier `fiche.mdx` contenant `<FicheRevision />` dans le dossier d'un chapitre affiche automatiquement tous les encadrés `:::retenir` et `:::vocabulaire` des pages de ce dossier (exemple : `docs/nsi/premiere/representation-donnees/fiche.mdx`).
@@ -149,12 +183,14 @@ Réglages : plugin `@docusaurus/plugin-pwa` dans `docusaurus.config.ts` (option 
 
 ## Tests
 
+`pnpm test:unit` teste les calculs des composants (sans navigateur, en quelques secondes) : fichiers `tests/unit/*.test.mjs`.
+
 `pnpm test:e2e` ouvre le site construit (lancer `pnpm build` avant) dans Chromium et vérifie :
 
 - que **chaque page** du plan du site s'affiche sans erreur dans la console (scripts, ressources introuvables, hydratation React) ;
 - que **l'éditeur Python** exécute du code, affiche le tableau de suivi et explique une erreur (cours sur les boucles).
 
-GitHub lance ces tests après chaque build : sur une pull request, et avant chaque mise en ligne, qui est bloquée en cas d'échec.
+GitHub lance les tests unitaires avant le build, et ces tests-là après : sur une pull request, et avant chaque mise en ligne, qui est bloquée en cas d'échec.
 
 **« Minified React error #418 »** : le HTML produit au build diffère de ce que le navigateur affiche au chargement. Causes habituelles : une date, `window` ou `localStorage` lus pendant le rendu (à lire dans un `useEffect`), ou du HTML invalide, comme un `<p>` dans un `<p>` (dans un `.mdx`, écrire le contenu de `<details>` en Markdown, séparé de `<summary>` par une ligne vide, plutôt qu'entre des balises `<p>`).
 

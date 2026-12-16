@@ -1,0 +1,766 @@
+/* Outils d'IA prédictive (Neurone, ArbreDecision, TableauErreurs). Le cadre, l'en-tête et les
+   boutons principaux viennent des entraîneurs (Entraineurs/core/styles.module.css). */
+.outil,
+.tableau {
+  /* Classes : bleu (rond) et orange (carré), distinctes aussi pour les daltoniens. */
+  --ia-positif: #1864ab;
+  --ia-negatif: #c2410c;
+  --ia-sur-couleur: #fff;
+  --ia-surface: var(--ifm-color-emphasis-100);
+  --ia-juste: #1e7e34;
+  --ia-juste-fond: #e6f4ea;
+  --ia-faux: #b42318;
+  --ia-faux-fond: #fdecea;
+}
+
+:global(html[data-theme='dark']) .outil,
+:global(html[data-theme='dark']) .tableau {
+  --ia-positif: #74c0fc;
+  --ia-negatif: #ffa94d;
+  --ia-sur-couleur: #15161c;
+  --ia-surface: rgb(255 255 255 / 0.05);
+  --ia-juste: #5fd37a;
+  --ia-juste-fond: rgb(95 211 122 / 0.12);
+  --ia-faux: #ff8a80;
+  --ia-faux-fond: rgb(255 138 128 / 0.12);
+}
+
+.contenu {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+
+.contenu > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.intro {
+  font-size: 1.02rem;
+}
+
+.aide {
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.9rem;
+}
+
+.sousTitre {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+
+.champ {
+  max-width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 1.5px solid var(--ifm-color-emphasis-500);
+  border-radius: 8px;
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+}
+
+.champ:focus-visible {
+  border-color: var(--ifm-color-primary);
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 1px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.badgePositif,
+.badgeNegatif {
+  display: inline-block;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  color: var(--ia-sur-couleur);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badgePositif {
+  background: var(--ia-positif);
+}
+
+.badgeNegatif {
+  background: var(--ia-negatif);
+}
+
+.textePositif {
+  color: var(--ia-positif);
+  font-weight: 700;
+}
+
+.texteNegatif {
+  color: var(--ia-negatif);
+  font-weight: 700;
+}
+
+.petitBouton {
+  justify-self: start;
+  padding: 0.25rem 0.75rem;
+  border: 1.5px solid var(--ifm-color-emphasis-400);
+  border-radius: 999px;
+  background: var(--ifm-background-color);
+  color: inherit;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.petitBouton:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+/* ===== Neurone : formule et curseurs ===== */
+.formule {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--ifm-color-primary);
+  border-radius: 0 10px 10px 0;
+  background: var(--ia-surface);
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.15rem;
+}
+
+.formule p {
+  margin: 0.15rem 0;
+}
+
+.formuleMot {
+  font-style: italic;
+  font-weight: 700;
+}
+
+.curseurs {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.curseur {
+  display: grid;
+  grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.curseurLabel {
+  font-weight: 700;
+}
+
+.curseurInput {
+  width: 100%;
+  accent-color: var(--ifm-color-primary);
+}
+
+.curseurValeur {
+  font-family: var(--ifm-font-family-monospace);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: right;
+}
+
+.bilan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.compteur {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.compteur strong {
+  font-size: 1.35rem;
+}
+
+.compteurParfait strong {
+  color: var(--ia-juste);
+}
+
+.calcul {
+  padding-top: 1rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.essai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 0.6rem;
+}
+
+.essaiChamp {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 700;
+}
+
+.essaiChamp .champ {
+  width: 8rem;
+  font-weight: 400;
+}
+
+.calculDetail {
+  margin: 0;
+  font-family: var(--ifm-font-family-monospace);
+  line-height: 1.9;
+}
+
+/* ===== Arbre de décision ===== */
+.arbre {
+  overflow-x: auto;
+}
+
+.noeud {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--ifm-color-emphasis-300);
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+}
+
+.feuille {
+  border-style: dashed;
+}
+
+.effectifs {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.92rem;
+}
+
+.repartition {
+  display: flex;
+  max-width: 16rem;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.repartitionPositif {
+  background: var(--ia-positif);
+}
+
+.repartitionNegatif {
+  background: var(--ia-negatif);
+}
+
+.prediction {
+  margin: 0;
+}
+
+.question {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: var(--ia-surface);
+}
+
+.questionChamp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.question .curseur {
+  grid-template-columns: 3.5rem minmax(0, 1fr) 6.5rem;
+}
+
+.branches {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.2rem 0 0;
+  padding: 0 0 0 1.1rem;
+  border-left: 2px solid var(--ifm-color-emphasis-300);
+  list-style: none;
+}
+
+.branches > li {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.branche {
+  font-size: 0.92rem;
+}
+
+.brancheReponse {
+  display: inline-block;
+  min-width: 2.6rem;
+  margin-right: 0.35rem;
+  padding: 0 0.45rem;
+  border-radius: 6px;
+  background: var(--ifm-color-emphasis-200);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ===== Choix des exemples affichés ===== */
+.affichage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segment {
+  position: relative;
+  display: grid;
+  padding: 0.4rem 0.9rem;
+  border: 1.5px solid var(--ifm-color-emphasis-400);
+  background: var(--ifm-background-color);
+  cursor: pointer;
+}
+
+.segment:first-of-type {
+  border-radius: 10px 0 0 10px;
+}
+
+.segment:last-of-type {
+  margin-left: -1.5px;
+  border-radius: 0 10px 10px 0;
+}
+
+/* Bouton radio masqué mais utilisable : le segment entier le représente. */
+.segment input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segment:has(input:checked) {
+  z-index: 1;
+  border-color: var(--ifm-color-primary);
+  background: color-mix(in srgb, var(--ifm-color-primary) 15%, transparent);
+}
+
+.segment:has(input:focus-visible) {
+  z-index: 2;
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.segmentTitre {
+  font-weight: 700;
+}
+
+.segmentAide {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.82rem;
+}
+
+.choixGroupe {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 700;
+}
+
+.choixGroupe .champ {
+  font-weight: 400;
+}
+
+/* ===== Nuage de points ===== */
+.nuage {
+  margin: 0;
+}
+
+.nuageSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--ifm-font-family-base);
+}
+
+.axe text {
+  fill: var(--ifm-color-emphasis-800);
+  font-size: 12px;
+}
+
+.titreAxe {
+  font-size: 13px !important;
+  font-weight: 700;
+}
+
+.grille {
+  stroke: var(--ifm-color-emphasis-200);
+  stroke-width: 1;
+}
+
+.cadre {
+  fill: none;
+  stroke: var(--ifm-color-emphasis-400);
+}
+
+.zonePositif {
+  fill: color-mix(in srgb, var(--ia-positif) 16%, transparent);
+}
+
+.zoneNegatif {
+  fill: color-mix(in srgb, var(--ia-negatif) 12%, transparent);
+}
+
+.frontiere {
+  stroke: var(--ifm-font-color-base);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.pointPositif {
+  fill: var(--ia-positif);
+  stroke: var(--ifm-background-surface-color);
+  stroke-width: 1.5;
+}
+
+.pointNegatif {
+  fill: var(--ia-negatif);
+  stroke: var(--ifm-background-surface-color);
+  stroke-width: 1.5;
+}
+
+.erreur {
+  fill: none;
+  stroke: var(--ifm-font-color-base);
+  stroke-width: 2.5;
+}
+
+.estompe {
+  opacity: 0.18;
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 1.1rem;
+  margin-top: 0.4rem;
+  font-size: 0.88rem;
+}
+
+.legendeItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legendeItem svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.zoneEchantillon {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--ifm-color-emphasis-400);
+  border-radius: 3px;
+}
+
+.zonePositifEchantillon {
+  background: color-mix(in srgb, var(--ia-positif) 22%, transparent);
+}
+
+/* Tableau des exemples (alternative au nuage de points) */
+.exemples summary {
+  color: var(--ifm-color-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.exemples .tableauScroll {
+  max-height: 20em;
+  margin-top: 0.5rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  overflow: auto;
+}
+
+.listeExemples {
+  display: table;
+  width: 100%;
+  margin: 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.listeExemples thead th {
+  position: sticky;
+  top: 0;
+  background: var(--ifm-background-surface-color);
+}
+
+.ligneErreur td:last-child {
+  color: var(--ia-faux);
+  font-weight: 700;
+}
+
+.marque {
+  white-space: nowrap;
+}
+
+/* ===== Tableau croisé des erreurs ===== */
+.resultats {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* Un tableau large défile dans son cadre au lieu d'élargir tout l'outil. */
+.resultats > *,
+.grilleGroupes > * {
+  min-width: 0;
+}
+
+.tableau {
+  margin: 0;
+}
+
+.tableauTitre {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.tableauScroll {
+  overflow-x: auto;
+}
+
+.tableauScroll:focus-visible {
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 1px;
+}
+
+.matrice {
+  display: table;
+  margin: 0 0 0.5rem;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+
+.matrice tr,
+.matrice tr:nth-child(2n) {
+  border: 0;
+  background: none;
+}
+
+.matrice th,
+.matrice td {
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  text-align: center;
+}
+
+.matrice thead th,
+.matrice tbody th {
+  font-size: 0.9rem;
+}
+
+.matrice tbody th {
+  text-align: right;
+}
+
+.coin {
+  display: grid;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.78rem;
+  line-height: 1.3;
+  text-align: right !important;
+}
+
+.case {
+  display: table-cell;
+  min-width: 7.5rem;
+  border-radius: 8px;
+}
+
+.case > span {
+  display: block;
+}
+
+.caseJuste {
+  background: var(--ia-juste-fond);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ia-juste) 45%, transparent);
+}
+
+.caseErreur {
+  background: var(--ia-faux-fond);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ia-faux) 45%, transparent);
+}
+
+.effectif {
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.frequence {
+  font-weight: 700;
+}
+
+.nature {
+  font-size: 0.8rem;
+}
+
+.caseJuste .nature {
+  color: var(--ia-juste);
+}
+
+.caseErreur .nature {
+  color: var(--ia-faux);
+  font-weight: 700;
+}
+
+.reussite {
+  margin: 0.4rem 0 0;
+}
+
+.tableauCompact .effectif {
+  font-size: 1.2rem;
+}
+
+.tableauCompact .case {
+  min-width: 5.5rem;
+  padding: 0.3rem 0.5rem;
+}
+
+.tableauCompact .matrice thead th,
+.tableauCompact .matrice tbody th {
+  font-size: 0.8rem;
+}
+
+/* ===== Résultats par groupe ===== */
+.groupes {
+  padding-top: 1rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.barresGroupes {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.barresGroupes li {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(4rem, 1fr) 3.5rem;
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+  margin: 0;
+}
+
+.groupeNom {
+  font-weight: 700;
+}
+
+.jauge {
+  height: 0.8rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ifm-color-emphasis-200);
+}
+
+.jaugeValeur {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ia-juste);
+}
+
+.jaugeFaible {
+  background: var(--ia-faux);
+}
+
+.groupeTaux {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: right;
+}
+
+.groupePresence {
+  grid-column: 1 / -1;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.82rem;
+}
+
+.grilleGroupes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+@media (max-width: 600px) {
+  .contenu {
+    padding: 1rem;
+  }
+
+  .curseur,
+  .question .curseur {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .curseurInput {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .segment {
+    flex: 1 1 100%;
+  }
+
+  .segment:first-of-type,
+  .segment:last-of-type {
+    margin-left: 0;
+    border-radius: 10px;
+  }
+
+  .segment:last-of-type {
+    margin-top: -1.5px;
+  }
+
+  /* Le graphique rétrécit : textes agrandis (en unités de l'image) pour rester lisibles. */
+  .axe text,
+  .titreAxe {
+    font-size: 19px !important;
+  }
+
+  .case {
+    min-width: 4.5rem;
+    padding: 0.35rem 0.4rem !important;
+  }
+
+  .effectif {
+    font-size: 1.3rem;
+  }
+}

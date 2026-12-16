@@ -38,7 +38,7 @@ patterns:
   - name: nom-de-propriete
     pattern: "/\\b[a-zA-Z]+(?==[\"{])/g"
   - name: valeur-technique
-    pattern: "/\\b(?:theme|from|to|modes|mode|src|id|type|tests|inputs|prelude|code)=(?:\"[^\"]*\"|\\{[^}]*\\})/g"
+    pattern: "/\\b(?:theme|from|to|modes|mode|src|id|type|tests|inputs|prelude|code|corpus|trace)=(?:\"[^\"]*\"|\\{[^}]*\\})/g"
   - name: composant-jsx
     pattern: "/<\\/?[A-Z][\\w.]*/g"
   - name: encadre
