@@ -1,0 +1,9 @@
+{
+  "label": "Intelligence artificielle",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "title": "Intelligence artificielle",
+    "description": "Comprendre ce qu'est une IA, comment elle apprend à partir de données, et ce qu'on en fait."
+  }
+}

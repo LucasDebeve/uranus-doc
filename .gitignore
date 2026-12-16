@@ -26,3 +26,5 @@ yarn-error.log*
 /.agents/
 /.claude/
 /skills-lock.json
+# Cache Python (module des TP d’IA dans static/notebooks)
+__pycache__/

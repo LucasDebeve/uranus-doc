@@ -138,6 +138,25 @@ test('chaque page s’affiche sans erreur dans le navigateur', async () => {
   assert.equal(failures.length, 0, `Erreurs sur ${failures.length} page(s) sur ${paths.length} :\n${report.join('\n')}`);
 });
 
+test('survoler un diagramme Mermaid ne provoque pas d’erreur', async () => {
+  // Régression : « tooltipElem.transition is not a function » (voir src/clientModules/d3Transition.ts).
+  const path = sitePaths().find((p) => /\/intelligence-artificielle\/introduction\/$/.test(p));
+  assert.ok(path, 'Page d’introduction à l’IA introuvable dans le plan du site.');
+  const {page, errors} = await openPage(path);
+  try {
+    await page.waitForSelector('.docusaurus-mermaid-container g.node');
+    const nodes = await page.$$('.docusaurus-mermaid-container g.node');
+    for (const node of nodes.slice(0, 5)) {
+      await node.scrollIntoView();
+      await node.hover();
+    }
+    await page.mouse.move(0, 0); // Quitter le dernier nœud : déclenche aussi l'événement mouseout.
+    assert.deepEqual(errors.map(summarize), []);
+  } finally {
+    await page.close();
+  }
+});
+
 describe('éditeur Python', () => {
   let page;
   let editor;

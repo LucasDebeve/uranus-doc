@@ -38,6 +38,10 @@ const config: Config = {
   staticDirectories: ['static', PYODIDE_STATIC_DIR],
 
   onBrokenLinks: 'throw',
+
+  // Code chargé sur toutes les pages, avant le rendu.
+  clientModules: ['./src/clientModules/d3Transition.ts'],
+
   markdown: {
     // Diagrammes écrits en texte dans les cours : bloc ```mermaid (voir @docusaurus/theme-mermaid).
     mermaid: true,

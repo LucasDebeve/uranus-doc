@@ -1,0 +1,416 @@
+---
+title: "Focus : l'IA prédictive"
+sidebar_label: "Focus : IA prédictive"
+description: Apprentissage automatique, neurone artificiel, réseau de neurones et arbre de décision ; entraîner et évaluer des modèles en Python.
+sidebar_position: 2
+---
+
+import Highlight from '@site/src/components/Markdown/Highlight';
+import QCM from '@site/src/components/Entraineurs/QCM';
+import Neurone from '@site/src/components/IA/Neurone';
+import ArbreDecision from '@site/src/components/IA/ArbreDecision';
+import TableauErreurs from '@site/src/components/IA/commun/TableauErreurs';
+
+# Focus : l'IA prédictive
+
+:::objectifs
+- Expliquer ce qu'est l'**apprentissage automatique** (*machine learning*) : ajuster des paramètres à partir d'exemples.
+- **Évaluer** un modèle : taux de réussite, tableau croisé des erreurs, données de test.
+- Faire fonctionner **à la main** un **neurone artificiel** et un **arbre de décision**.
+- Décrire un **réseau de neurones** et ce qui le distingue d'un neurone seul.
+- **Entraîner** et **évaluer** des modèles en Python, dans un notebook.
+:::
+
+Dans le cours [Qu'est-ce que l'intelligence artificielle ?](./introduction.mdx), on a vu qu'une **IA prédictive** prédit une réponse à partir d'une donnée, et qu'un **classifieur** range chaque donnée dans une **classe**. Ce focus ouvre la « boîte » : **comment** un classifieur apprend-il ?
+
+Fil rouge du cours : reconnaître un **chien** ou un **chat** à partir de deux **caractéristiques**, sa **masse** (en kg) et sa **taille** au garrot (en cm).
+
+## L'apprentissage automatique
+
+### Apprendre, c'est ajuster des paramètres
+
+Un classifieur est une **fonction** qui reçoit les caractéristiques d'un exemple et renvoie une classe. Cette fonction contient des **paramètres** : des nombres qu'on peut régler, comme les boutons d'une radio. Selon leur réglage, le classifieur fait plus ou moins d'erreurs.
+
+L'**apprentissage automatique** consiste à laisser un algorithme **chercher lui-même** un bon réglage, à partir d'exemples dont on connaît la bonne réponse :
+
+```mermaid
+flowchart LR
+  P["Paramètres<br/>de départ"] --> C["Classer les exemples<br/>d'entraînement"]
+  C --> E["Compter<br/>les erreurs"]
+  E --> Q{"Assez peu<br/>d'erreurs ?"}
+  Q -->|non| A["Modifier un peu<br/>les paramètres"]
+  A --> C
+  Q -->|oui| M[("Modèle<br/>entraîné")]
+```
+
+L'ordinateur répète cette boucle des milliers de fois, beaucoup plus vite qu'un humain. Il ne « comprend » pas ce qu'est un chien : il **ajuste des nombres** pour faire le moins d'erreurs possible sur les exemples.
+
+### Évaluer : les données de test
+
+Un modèle qui réussit tous les exemples d'entraînement n'est pas forcément bon : il a pu les **apprendre par cœur**. Pour le vérifier, on met de côté des **données de test**, que le modèle ne voit **jamais** pendant l'apprentissage.
+
+```mermaid
+flowchart LR
+  D["Exemples<br/>étiquetés"] --> S{"Partage"}
+  S -->|"par exemple 75 %"| E["Données<br/>d'entraînement"]
+  S -->|"par exemple 25 %"| T["Données<br/>de test"]
+  E --> A["Apprentissage"]
+  A --> M[("Modèle")]
+  M --> V["Évaluation"]
+  T --> V
+  V --> R["Taux de réussite,<br/>tableau croisé des erreurs"]
+```
+
+Pour évaluer, on compare la **prédiction** du modèle à la **réalité** (l'étiquette) pour chaque exemple de test. Le résultat se présente dans un **tableau croisé des erreurs** (on dit aussi **matrice de confusion**) : la réalité en lignes, la prédiction en colonnes.
+
+<TableauErreurs
+  titre="Un classifieur chien/chat évalué sur 40 animaux de test"
+  classes={{positif: 'Chien', negatif: 'Chat'}}
+  comptage={{vraisPositifs: 19, fauxNegatifs: 1, fauxPositifs: 2, vraisNegatifs: 18}}
+/>
+
+La classe que le système doit repérer (ici « Chien ») est dite **positive**. On distingue alors deux sortes d'erreurs :
+
+- un **faux négatif** : un chien que le modèle a pris pour un chat (il a « raté » un chien) ;
+- un **faux positif** : un chat que le modèle a pris pour un chien (il a vu un chien qui n'en est pas un).
+
+Selon l'usage, ces deux erreurs n'ont pas la même gravité. Pour un test médical, un faux négatif (une maladie non détectée) est souvent plus grave qu'un faux positif (qui sera corrigé par un autre examen).
+
+:::vocabulaire
+- **Apprentissage automatique** (en anglais *machine learning*) : méthode qui consiste à régler automatiquement les paramètres d'un modèle à partir d'exemples, pour qu'il fasse le moins d'erreurs possible.
+- **Taux de réussite** : proportion d'exemples bien classés.
+- **Tableau croisé des erreurs** (ou **matrice de confusion**) : tableau qui compte, pour chaque classe réelle (en ligne), les classes prédites (en colonne).
+- **Faux positif** / **faux négatif** : exemple négatif prédit positif / exemple positif prédit négatif.
+:::
+
+::::exercice Exercice (5 min) : lire un tableau croisé
+On reprend le tableau ci-dessus.
+
+1. Combien d'animaux de test y a-t-il ? Combien sont bien classés ? Calculer le taux de réussite.
+2. Combien y a-t-il de faux négatifs ? de faux positifs ?
+3. Quelle proportion des chiens le modèle a-t-il reconnus ?
+
+:::correction
+1. 19 + 1 + 2 + 18 = **40** animaux ; 19 + 18 = **37** bien classés ; taux de réussite : 37 ÷ 40 = **92,5 %**.
+2. **1 faux négatif** (un chien prédit chat) et **2 faux positifs** (deux chats prédits chiens).
+3. 19 chiens reconnus sur 20 : **95 %**.
+:::
+
+::::
+
+## Le neurone artificiel
+
+### Une somme pondérée et un seuil
+
+Le **neurone artificiel** est l'un des classifieurs les plus simples. Inspiré (de très loin) des neurones du cerveau, il fait deux choses :
+
+1. il calcule une **somme pondérée** : chaque caractéristique est multipliée par un **poids**, puis on additionne ;
+2. il compare cette somme à un **seuil** : si elle l'atteint, il répond « Chien », sinon « Chat ».
+
+```mermaid
+flowchart LR
+  X1["Masse : 20 kg"] -->|"× 0,5"| S(("Somme<br/>pondérée"))
+  X2["Taille : 50 cm"] -->|"× 0,5"| S
+  S -->|"10 + 25 = 35"| T{"35 ≥ 40 ?"}
+  T -->|oui| C1["Chien"]
+  T -->|non| C2["Chat"]
+```
+
+Avec les poids 0,5 et 0,5 et le seuil 40, cet animal de 20 kg et 50 cm est classé « Chat » : c'est pourtant un chien ! Le neurone est **mal réglé**. Les poids et le seuil sont ses **paramètres** : l'apprentissage consiste à trouver ceux qui font le moins d'erreurs.
+
+:::retenir
+Un neurone artificiel répond « classe positive » si <Highlight>poids₁ × caractéristique₁ + poids₂ × caractéristique₂ ≥ seuil</Highlight>, et « classe négative » sinon. Ses paramètres sont les **poids** et le **seuil**.
+:::
+
+À vous de régler le neurone : déplacez les curseurs pour faire le moins d'erreurs possible, puis comparez avec le réglage automatique.
+
+<Neurone ajustementAuto />
+
+Sur le graphique, la limite entre la zone « Chien » et la zone « Chat » est une **droite** : un neurone seul sépare toujours les classes par une droite. Quand les classes sont mêlées de façon plus compliquée, un seul neurone ne suffit plus.
+
+## Le réseau de neurones
+
+### Des neurones en couches
+
+Un **réseau de neurones** relie de nombreux neurones, organisés en **couches** : les sorties d'une couche deviennent les entrées de la suivante. Exemple : un réseau qui reconnaît les chiffres écrits à la main, sur de petites images de 8 × 8 = 64 pixels.
+
+```mermaid
+flowchart LR
+  E["Entrées<br/>64 pixels"] -->|"64 × 16 poids"| C(("Couche cachée<br/>16 neurones"))
+  C -->|"16 × 10 poids"| S["Sorties<br/>10 neurones :<br/>un par chiffre"]
+  S --> R["Le chiffre reconnu :<br/>la sortie la plus forte"]
+```
+
+Chaque neurone de la couche cachée reçoit **les 64 pixels**, chacun multiplié par son propre poids. Chaque neurone de sortie reçoit à son tour **les 16 résultats** de la couche cachée. Le chiffre reconnu est celui dont la sortie est la plus forte.
+
+Même ce petit réseau a 64 × 16 + 16 × 10 = 1 184 poids, plus un seuil par neurone (16 + 10 = 26), soit **1 210 paramètres** à régler : impossible à la main ! L'algorithme d'apprentissage les ajuste tous en même temps, à partir de 1 347 images dont on connaît le chiffre. Résultat : environ **96 %** de réussite sur des images de test qu'il n'a jamais vues.
+
+Les réseaux utilisés pour reconnaître des visages ou traduire des textes ont des **dizaines de couches** et des **milliards** de paramètres : on parle d'**apprentissage profond** (*deep learning*).
+
+:::retenir
+- Un réseau de neurones peut apprendre des tâches très complexes (reconnaître une image, un son…), à condition d'avoir **beaucoup d'exemples**.
+- Mais c'est une **boîte noire** : avec des milliers de poids, personne ne peut expliquer simplement **pourquoi** il a pris une décision.
+:::
+
+:::vocabulaire
+- **Neurone artificiel** : classifieur qui compare une somme pondérée de ses entrées à un seuil.
+- **Poids** : nombre par lequel une entrée est multipliée ; c'est un paramètre du neurone.
+- **Réseau de neurones** : ensemble de neurones organisés en couches, les sorties d'une couche servant d'entrées à la suivante.
+- **Apprentissage profond** (en anglais *deep learning*) : apprentissage avec des réseaux de neurones comportant de nombreuses couches.
+:::
+
+## L'arbre de décision
+
+### Une suite de questions
+
+Un **arbre de décision** classe un exemple en posant des **questions successives**, chacune portant sur **une** caractéristique, comme dans un jeu de devinettes. Voici l'arbre appris sur les exemples d'entraînement chiens et chats :
+
+```mermaid
+flowchart TB
+  Q1{"Taille ≤ 30 cm ?"}
+  Q1 -->|oui| Q2{"Masse ≤ 20,9 kg ?"}
+  Q1 -->|non| F1["Chien"]
+  Q2 -->|oui| F2["Chat"]
+  Q2 -->|non| F3["Chien"]
+```
+
+Pour classer un animal, on part du haut (la **racine**) et on suit les réponses jusqu'à une **feuille**, qui donne la classe. Un animal de 6 kg et 25 cm : taille ≤ 30 ? oui ; masse ≤ 20,9 ? oui → **Chat**.
+
+### Comment l'arbre apprend-il ?
+
+À chaque étape, l'algorithme d'apprentissage teste toutes les questions possibles (« masse ≤ 5 ? », « masse ≤ 5,1 ? », « taille ≤ 30 ? »…) et garde celle qui **sépare le mieux** les exemples : après la question, chaque côté doit contenir autant que possible une seule classe. Puis il recommence de chaque côté. La **profondeur** de l'arbre est le nombre maximal de questions posées à la suite.
+
+Construisez votre propre arbre : choisissez les questions et les seuils, ou demandez une proposition à chaque nœud.
+
+<ArbreDecision />
+
+:::retenir
+Un arbre de décision est <Highlight>facile à expliquer</Highlight> : pour chaque décision, on peut lire les questions qui y ont mené. C'est un avantage important quand une décision concerne des personnes (un prêt bancaire, une orientation…).
+:::
+
+### Comparer les trois modèles
+
+| | Neurone | Réseau de neurones | Arbre de décision |
+| --- | --- | --- | --- |
+| **Paramètres appris** | les poids et le seuil | des milliers (ou milliards) de poids | les questions et leurs seuils |
+| **Frontière entre les classes** | une droite | aussi compliquée que nécessaire | des « marches d'escalier » |
+| **Explication d'une décision** | facile | presque impossible | facile, si l'arbre est petit |
+| **Reconnaître des chiffres manuscrits** | non | oui (environ 96 %) | moyennement (environ 86 %) |
+
+:::vocabulaire
+- **Arbre de décision** : classifieur qui pose des questions successives sur les caractéristiques ; chaque **feuille** donne une classe.
+- **Profondeur** : nombre maximal de questions posées à la suite dans un arbre.
+:::
+
+::::exercice Exercice (5 min) : utiliser l'arbre
+Classer avec l'arbre ci-dessus les trois animaux suivants. Pour chacun, dire si le modèle a raison.
+
+| Animal | Masse | Taille | Réalité |
+| --- | --- | --- | --- |
+| A | 4 kg | 24 cm | Chat |
+| B | 9 kg | 28 cm | Chien (un teckel) |
+| C | 32 kg | 60 cm | Chien |
+
+:::correction
+- **A** : taille ≤ 30 ? oui ; masse ≤ 20,9 ? oui → **Chat**. Correct.
+- **B** : taille ≤ 30 ? oui ; masse ≤ 20,9 ? oui → **Chat**. **Erreur** (faux négatif) : un petit chien court sur pattes ressemble, par ces deux caractéristiques, à un chat. Il faudrait d'autres caractéristiques pour le reconnaître.
+- **C** : taille ≤ 30 ? non → **Chien**. Correct.
+:::
+
+::::
+
+## Deux pièges de l'apprentissage
+
+### Apprendre par cœur : le surapprentissage
+
+Plus un modèle a de paramètres, plus il peut coller aux exemples d'entraînement… jusqu'à les **apprendre par cœur**, y compris leurs particularités et leurs erreurs. Il réussit alors parfaitement l'entraînement, mais moins bien les données nouvelles. C'est le **surapprentissage**.
+
+Exemple : des arbres de décision de plus en plus profonds, entraînés à reconnaître des chiffres manuscrits.
+
+| Profondeur | 2 | 4 | 8 | 10 | 15 |
+| --- | --- | --- | --- | --- | --- |
+| Réussite sur l'entraînement | 31 % | 58 % | 92 % | 98 % | **100 %** |
+| Réussite sur le test | 34 % | 55 % | 86 % | 86 % | **85 %** |
+
+Au-delà de la profondeur 8, l'arbre progresse encore sur l'entraînement, mais plus du tout sur le test : il apprend par cœur. C'est comme un élève qui connaît les corrigés par cœur, mais ne sait pas faire un exercice nouveau.
+
+### Des données mal réparties : le biais
+
+Un modèle ne connaît le monde qu'à travers ses données d'entraînement. Si un **groupe** y est **peu représenté**, le modèle se trompera plus souvent pour ce groupe : c'est un **biais**.
+
+Dans l'outil ci-dessous, on veut reconnaître les pommes **mûres**. Il n'y a que 6 pommes vertes parmi les 40 pommes d'entraînement. Construisez un arbre, puis comparez sa réussite sur les **pommes rouges** et sur les **pommes vertes**.
+
+<ArbreDecision donnees="fruits" groupes />
+
+:::retenir
+- <Highlight>Réussir l'entraînement ne suffit pas</Highlight> : un modèle s'évalue sur des **données de test**, qu'il n'a jamais vues.
+- Un bon taux de réussite global peut cacher de **mauvais résultats pour un groupe** : il faut aussi évaluer **groupe par groupe**.
+:::
+
+:::vocabulaire
+- **Surapprentissage** : un modèle qui a appris par cœur ses exemples d'entraînement réussit bien sur eux, mais mal sur des données nouvelles.
+:::
+
+## Travaux pratiques : entraîner des modèles en Python
+
+Place à la pratique : dans un **notebook** Python, vous allez entraîner et évaluer vous-mêmes un neurone, des arbres de décision et des réseaux de neurones, jusqu'à reconnaître des chiffres écrits à la main.
+
+:::info Fichiers du TP
+- <a href="/notebooks/snt-ia/tp-ia-predictive.ipynb" download>tp-ia-predictive.ipynb</a> : le notebook du TP ;
+- <a href="/notebooks/snt-ia/ia_snt.py" download>ia_snt.py</a> : le module qui contient les outils (à placer **dans le même dossier** que le notebook).
+
+Votre professeur vous indique où ouvrir le notebook (Capytale, Basthon ou Jupyter).
+:::
+
+Le module `ia_snt` simplifie la bibliothèque **scikit-learn**, utilisée par les professionnels de l'IA. Quelques lignes suffisent pour entraîner et évaluer un modèle :
+
+```python
+from ia_snt import *
+
+donnees = charger("animaux")      # les chiens et les chats de ce cours
+modele = arbre(profondeur=2)      # ou neurone(), ou reseau()
+modele.entrainer(donnees)         # apprentissage sur les données d'entraînement
+print(modele)                     # les questions apprises
+modele.evaluer(donnees)           # taux de réussite et tableau croisé, sur le test
+```
+
+```text
+Arbre de décision (profondeur 2, 3 feuilles)
+Taille (cm) ≤ 30 ?
+├─ oui
+│    Masse (kg) ≤ 20.9 ?
+│    ├─ oui  → Chat   (20 Chat)
+│    └─ non  → Chien   (1 Chien)
+└─ non  → Chien   (19 Chien)
+Taux de réussite sur les données de test : 92 % (37 bien classés sur 40)
+```
+
+:::methode Les commandes du module
+| Commande | Rôle |
+| --- | --- |
+| `donnees = charger("animaux")` | charger un jeu de données : `"animaux"`, `"fruits"`, `"messages"` ou `"chiffres"` |
+| `donnees.afficher()` | afficher les exemples (nuage de points, ou images) |
+| `modele = neurone()`, `arbre(profondeur=2)`, `reseau(neurones=[16])` | créer un modèle |
+| `modele.entrainer(donnees)` | entraîner le modèle sur les données d'entraînement |
+| `print(modele)` | afficher les paramètres appris |
+| `modele.predire([20, 50])` | prédire la classe d'un nouvel exemple |
+| `modele.evaluer(donnees)` | taux de réussite et tableau croisé des erreurs, sur le test |
+| `modele.evaluer(donnees, groupes=True)` | la même chose, groupe par groupe |
+| `modele.afficher(donnees)` | zones de décision du modèle |
+| `aide()` | la liste complète des commandes |
+:::
+
+Déroulé du TP :
+
+1. **Les données** : observer les chiens et les chats.
+2. **Un neurone réglé à la main**, puis **réglé par l'apprentissage** : comparer.
+3. **Des arbres de décision** de profondeur 1 et 2 : lire les questions apprises.
+4. **Un biais** : les pommes vertes, peu nombreuses à l'entraînement.
+5. **Un réseau de neurones** qui reconnaît des chiffres écrits à la main ; combien de neurones faut-il ?
+6. **Le surapprentissage** : des arbres de plus en plus profonds.
+7. **Défi** : dessiner un chiffre et le faire reconnaître par le réseau.
+
+## Récapitulatif
+
+:::retenir
+- L'**apprentissage automatique** ajuste les **paramètres** d'un modèle pour qu'il fasse le moins d'erreurs possible sur les **données d'entraînement**.
+- Un modèle s'**évalue** sur des **données de test** : taux de réussite, **tableau croisé des erreurs** (faux positifs, faux négatifs), et résultats **groupe par groupe**.
+- Un **neurone artificiel** compare une **somme pondérée** à un **seuil** ; un **réseau de neurones** en relie beaucoup, en **couches** : il est puissant, mais difficile à expliquer.
+- Un **arbre de décision** pose des **questions successives** : ses décisions sont faciles à expliquer.
+- Deux pièges : le **surapprentissage** (apprendre par cœur) et le **biais** (groupes mal représentés).
+:::
+
+## Exercices
+
+### Niveau 1 : Connaître
+
+<QCM
+  question="Que fait l'algorithme pendant l'apprentissage d'un neurone artificiel ?"
+  choices={[
+    { label: "Il ajuste les poids et le seuil pour faire le moins d'erreurs possible", isCorrect: true },
+    { label: "Il recopie les exemples d'entraînement dans sa mémoire", isCorrect: false },
+    { label: "Il écrit des règles en français", isCorrect: false },
+    { label: "Il demande la bonne réponse à un humain pour chaque nouvel exemple", isCorrect: false },
+  ]}
+  explanation="Les poids et le seuil sont les paramètres du neurone. L'apprentissage les modifie petit à petit pour réduire le nombre d'erreurs sur les exemples d'entraînement."
+  theme="serieux"
+/>
+
+<QCM
+  question="Un classifieur de messages indésirables range un message de votre professeur dans les indésirables. C'est :"
+  choices={[
+    { label: "un faux positif", isCorrect: true },
+    { label: "un faux négatif", isCorrect: false },
+    { label: "un vrai positif", isCorrect: false },
+  ]}
+  explanation="La classe positive est « indésirable ». Le message est en réalité légitime (négatif) mais il a été prédit indésirable (positif) : c'est un faux positif."
+  theme="serieux"
+/>
+
+<QCM
+  question="Un modèle réussit 100 % des exemples d'entraînement mais seulement 70 % des exemples de test. Que s'est-il probablement passé ?"
+  choices={[
+    { label: "Il a appris par cœur les exemples d'entraînement (surapprentissage)", isCorrect: true },
+    { label: "Les données de test sont fausses", isCorrect: false },
+    { label: "Il n'a pas assez de paramètres", isCorrect: false },
+  ]}
+  explanation="Un grand écart entre la réussite sur l'entraînement et sur le test est le signe du surapprentissage : le modèle colle trop aux exemples qu'il a vus et généralise mal."
+  theme="serieux"
+/>
+
+<QCM
+  question="Une banque doit pouvoir expliquer à chaque client pourquoi son prêt est refusé. Quel modèle est le plus adapté ?"
+  choices={[
+    { label: "Un arbre de décision de faible profondeur", isCorrect: true },
+    { label: "Un réseau de neurones de cinquante couches", isCorrect: false },
+    { label: "N'importe lequel : ils s'expliquent tous aussi facilement", isCorrect: false },
+  ]}
+  explanation="Les décisions d'un petit arbre se lisent comme une suite de questions. Un grand réseau de neurones est une boîte noire : on ne peut pas expliquer simplement une décision."
+  theme="serieux"
+/>
+
+### Niveau 2 : Comprendre
+
+::::exercice Exercice : régler un neurone
+On veut repérer les messages indésirables avec un neurone. Ses caractéristiques sont le nombre de **liens** du message et le **pourcentage de mots en majuscules**. Il répond « indésirable » si :
+
+> 2 × liens + 0,5 × majuscules ≥ 30
+
+1. Classer un message qui contient 3 liens et 10 % de mots en majuscules.
+2. Classer un message qui contient 12 liens et 20 % de mots en majuscules.
+3. Une lettre d'information contient 15 liens et 4 % de mots en majuscules. Que prédit le neurone ? Est-ce un problème ?
+4. Quels sont les paramètres de ce neurone ?
+
+:::correction
+1. 2 × 3 + 0,5 × 10 = 6 + 5 = **11** < 30 → **légitime**.
+2. 2 × 12 + 0,5 × 20 = 24 + 10 = **34** ≥ 30 → **indésirable**.
+3. 2 × 15 + 0,5 × 4 = 30 + 2 = **32** ≥ 30 → **indésirable**. C'est un **faux positif** : les lettres d'information ont beaucoup de liens, comme les publicités. Si elles étaient peu nombreuses dans les données d'entraînement, c'est un **biais**.
+4. Les **poids** 2 et 0,5, et le **seuil** 30.
+:::
+
+::::
+
+### Niveau 3 : Analyser
+
+::::exercice Exercice : choisir un modèle
+Une équipe entraîne trois modèles pour reconnaître des panneaux routiers sur des photos, puis les évalue :
+
+| Modèle | Réussite sur l'entraînement | Réussite sur le test |
+| --- | --- | --- |
+| A : arbre de profondeur 3 | 61 % | 60 % |
+| B : arbre de profondeur 30 | 100 % | 72 % |
+| C : réseau de neurones | 98 % | 95 % |
+
+1. Quel modèle fait du surapprentissage ? Justifier.
+2. Pourquoi le modèle A obtient-il de mauvais résultats, même à l'entraînement ?
+3. Quel modèle l'équipe devrait-elle choisir ? Quel est l'inconvénient de ce choix ?
+4. Le modèle choisi a été testé sur des photos prises de jour. Que faudrait-il vérifier avant de l'installer dans une voiture ?
+
+:::correction
+1. Le modèle **B** : il réussit parfaitement l'entraînement (100 %) mais beaucoup moins le test (72 %). Il a appris les photos d'entraînement par cœur.
+2. Un arbre de profondeur 3 ne pose que **3 questions** : c'est beaucoup trop peu pour distinguer des dizaines de panneaux sur des photos. Le modèle est trop simple.
+3. Le modèle **C** : c'est le meilleur sur le **test** (95 %). Inconvénient : c'est une **boîte noire**, on ne peut pas expliquer facilement ses décisions (et ses 5 % d'erreurs peuvent être dangereuses sur la route).
+4. Il faudrait le tester sur des photos prises **de nuit**, sous la pluie, dans le brouillard, avec des panneaux sales ou abîmés : sinon ces situations, absentes des données, risquent de produire beaucoup d'erreurs (un **biais**).
+:::
+
+::::

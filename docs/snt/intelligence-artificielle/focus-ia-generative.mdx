@@ -1,0 +1,375 @@
+---
+title: "Focus : l'IA générative"
+sidebar_label: "Focus : IA générative"
+description: Générer du texte avec un modèle bigramme, générer des images par débruitage ; construire et utiliser ces modèles en Python.
+sidebar_position: 3
+---
+
+import Highlight from '@site/src/components/Markdown/Highlight';
+import QCM from '@site/src/components/Entraineurs/QCM';
+import Bigramme from '@site/src/components/IA/Bigramme';
+
+# Focus : l'IA générative
+
+:::objectifs
+- Expliquer le principe commun aux IA génératives : **apprendre des probabilités**, puis **tirer au hasard**.
+- Construire **à la main** un **modèle bigramme** et l'utiliser pour générer un texte.
+- Expliquer pourquoi un modèle de langue peut produire un texte **faux mais vraisemblable**.
+- Décrire la génération d'images **par débruitage**.
+- Construire et utiliser ces modèles en Python, dans un notebook.
+:::
+
+Dans le cours [Qu'est-ce que l'intelligence artificielle ?](./introduction.mdx), on a vu qu'une **IA générative** produit un **contenu nouveau** (texte, image, son…) qui **ressemble** à ses données d'entraînement. Mais comment une machine peut-elle « inventer » ?
+
+## Le principe : apprendre, puis tirer au hasard
+
+Toutes les IA génératives suivent le même schéma :
+
+```mermaid
+flowchart LR
+  D["Données<br/>d'entraînement<br/>(textes, images…)"] --> A["Apprentissage"]
+  A --> M[("Modèle :<br/>ce qui est probable")]
+  H["Hasard"] --> G["Génération"]
+  M --> G
+  G --> C["Contenu<br/>nouveau"]
+```
+
+1. Pendant l'**apprentissage**, le modèle observe des millions d'exemples et retient **ce qui est probable** : quels mots se suivent souvent, à quoi ressemble un visage, un paysage…
+2. Pendant la **génération**, il **tire au hasard** en respectant ces probabilités. Deux tirages différents donnent deux contenus différents.
+
+Le hasard des ordinateurs est **pseudo-aléatoire** : il est calculé à partir d'un nombre de départ, la **graine**. Avec la même graine, on obtient exactement les mêmes tirages, donc le même contenu.
+
+## Générer du texte : le modèle bigramme
+
+### Un tableau de fréquences
+
+Le **modèle bigramme** est le plus simple des modèles de langue. Il repose sur une idée : <Highlight>le mot suivant dépend seulement du mot précédent</Highlight>.
+
+On l'entraîne sur un **corpus**, un ensemble de textes. Prenons un tout petit corpus :
+
+> Le chat mange. Le chat dort. Le chien mange la soupe. La souris mange le fromage. Le chien dort.
+
+**Étape 1 : découper en jetons.** On met tout en minuscules et on garde le point, qui marque la fin d'une phrase :
+
+`le` `chat` `mange` `.` `le` `chat` `dort` `.` `le` `chien` `mange` `la` `soupe` `.` `la` `souris` `mange` `le` `fromage` `.` `le` `chien` `dort` `.`
+
+**Étape 2 : compter.** Pour chaque jeton, on compte les jetons qui le suivent dans le corpus. Par exemple, « le » apparaît 5 fois : 2 fois suivi de « chat », 2 fois de « chien », 1 fois de « fromage ».
+
+| Jeton | Jetons suivants (nombre de fois) | Probabilités |
+| --- | --- | --- |
+| le | chat (2), chien (2), fromage (1) | 40 %, 40 %, 20 % |
+| chat | mange (1), dort (1) | 50 %, 50 % |
+| chien | mange (1), dort (1) | 50 %, 50 % |
+| mange | « . » (1), la (1), le (1) | 33 %, 33 %, 33 % |
+| la | soupe (1), souris (1) | 50 %, 50 % |
+| . | le (3), la (1) | 75 %, 25 % |
+| souris | mange (1) | 100 % |
+| dort, soupe, fromage | « . » | 100 % |
+
+Ce tableau, **c'est le modèle**. On peut le dessiner sous forme de graphe : chaque flèche indique un jeton suivant possible, avec sa probabilité. Le point termine une phrase ; après lui, une nouvelle phrase commence : on repart du « début » (avec « le » dans 75 % des cas, « la » dans 25 %).
+
+```mermaid
+flowchart LR
+  D(("début"))
+  F((". fin"))
+  D -->|75 %| le
+  D -->|25 %| la
+  le -->|40 %| chat
+  le -->|40 %| chien
+  le -->|20 %| fromage
+  la -->|50 %| soupe
+  la -->|50 %| souris
+  chat -->|50 %| mange
+  chat -->|50 %| dort
+  chien -->|50 %| mange
+  chien -->|50 %| dort
+  souris -->|100 %| mange
+  mange -->|33 %| le
+  mange -->|33 %| la
+  mange -->|33 %| F
+  dort -->|100 %| F
+  soupe -->|100 %| F
+  fromage -->|100 %| F
+```
+
+### Générer : suivre les flèches au hasard
+
+Pour générer un texte, on part d'un mot, par exemple « le », puis on **tire au hasard** le mot suivant selon les probabilités, on l'ajoute, et on recommence :
+
+| Mot actuel | Tirage | Texte généré |
+| --- | --- | --- |
+| le | « chien » (probabilité 40 %) | Le chien |
+| chien | « mange » (50 %) | Le chien mange |
+| mange | « le » (33 %) | Le chien mange le |
+| le | « chat » (40 %) | Le chien mange le chat |
+| chat | « dort » (50 %) | Le chien mange le chat dort |
+| dort | « . » (100 %) | Le chien mange le chat dort. |
+
+« Le chien mange le chat dort. » n'est **pas** dans le corpus : le modèle a produit une phrase **nouvelle**. Elle n'a aucun sens, car le modèle ne regarde qu'**un seul mot en arrière** : quand il choisit « dort », il a déjà « oublié » que le chat était mangé !
+
+La **probabilité** de générer un texte s'obtient en multipliant les probabilités de chaque tirage. Ici : 0,4 × 0,5 × 0,33 × 0,4 × 0,5 × 1 ≈ 0,013, soit environ **1,3 %**.
+
+À vous : choisissez un corpus, regardez le tableau, puis générez un texte mot par mot.
+
+<Bigramme />
+
+:::vocabulaire
+- **Corpus** : ensemble de textes qui sert à entraîner un modèle de langue.
+- **Modèle bigramme** : modèle de langue dans lequel le jeton suivant ne dépend que du jeton précédent.
+- **Graine** : nombre de départ du générateur de hasard ; la même graine donne les mêmes tirages.
+:::
+
+### Du modèle bigramme aux agents conversationnels
+
+Les modèles de langue des agents conversationnels suivent **le même principe** : prédire le jeton suivant, le tirer au hasard, recommencer. Mais tout y est démultiplié :
+
+| | Modèle bigramme | Grand modèle de langue |
+| --- | --- | --- |
+| **Contexte pris en compte** | le dernier mot | des milliers de jetons : toute la conversation |
+| **Corpus d'entraînement** | quelques phrases | une grande partie des textes disponibles sur Internet, des livres… |
+| **Le modèle** | un tableau de fréquences | un réseau de neurones à des milliards de paramètres |
+| **Jetons** | des mots | des mots ou des morceaux de mots |
+
+Pourquoi un réseau de neurones plutôt qu'un tableau ? Avec des milliers de mots de contexte, presque chaque contexte est **unique** : on ne l'a jamais vu dans le corpus, on ne peut donc pas compter ce qui le suit. Le réseau de neurones **estime** les probabilités, même pour un contexte jamais vu.
+
+:::retenir
+- Un modèle de langue choisit le jeton suivant parmi les plus **probables**, d'après son corpus : <Highlight>vraisemblable ne veut pas dire vrai</Highlight>.
+- Il peut donc inventer une information fausse, une citation, une référence de livre qui n'existe pas, avec beaucoup d'assurance : on parle d'**hallucination**. Il faut **vérifier** ce qu'il produit.
+- Ce qu'il produit **ressemble** à son corpus : il en reproduit le style, mais aussi les erreurs et les **biais**.
+:::
+
+:::info La « température »
+Beaucoup de générateurs de texte ont un réglage appelé **température**. Basse, le modèle choisit presque toujours le jeton le plus probable : le texte est sage et répétitif. Haute, il choisit plus souvent des jetons peu probables : le texte est plus original, mais aussi plus incohérent.
+:::
+
+:::vocabulaire
+- **Hallucination** : information fausse produite par une IA générative, présentée comme vraie.
+:::
+
+## Générer des images : le débruitage
+
+### Du bruit à l'image
+
+Les générateurs d'images ne fonctionnent pas comme les modèles de langue : ils ne dessinent pas pixel par pixel. Ils partent d'un **bruit**, une image dont chaque pixel est tiré au hasard (comme la « neige » d'un vieux téléviseur), et le **retirent petit à petit**, jusqu'à obtenir une image nette. On parle de **modèle de diffusion**.
+
+### L'apprentissage : apprendre à enlever du bruit
+
+Pour l'entraîner, on prend des millions d'images, chacune accompagnée de sa **description**. On les abîme **volontairement** en y ajoutant du bruit, plus ou moins fort :
+
+![Une image de chiffre « 3 » de plus en plus bruitée : à 100 % de bruit, on ne voit plus que des pixels au hasard.](./img/bruitage.png)
+
+Un **réseau de neurones** apprend alors à faire le chemin inverse : à partir d'une image bruitée, du **niveau de bruit** et de la **description**, il doit **deviner l'image d'origine**. On compare sa réponse à la vraie image, et on ajuste ses paramètres.
+
+```mermaid
+flowchart LR
+  I["Image du corpus"] --> B["Ajout de bruit<br/>(niveau au hasard)"]
+  B --> R["Réseau de neurones"]
+  T["Sa description<br/>« un chiffre 3 »"] --> R
+  R --> G["Image<br/>devinée"]
+  G -.->|"comparer à l'image d'origine,<br/>ajuster les paramètres"| R
+```
+
+Les exemples d'entraînement se fabriquent tout seuls : on connaît toujours la bonne réponse, puisque c'est l'image qu'on a bruitée !
+
+### La génération : débruiter étape par étape
+
+Pour **générer**, on part d'un **bruit pur**, et on répète :
+
+1. le réseau **devine** l'image nette qui correspond à la description ;
+2. on **rebruite** cette image, mais **un peu moins** qu'avant.
+
+Après plusieurs dizaines d'étapes, il ne reste plus de bruit : l'image est nette.
+
+```mermaid
+flowchart LR
+  B0["Bruit pur"] --> E1["Débruiter<br/>un peu"]
+  E1 --> E2["Débruiter<br/>un peu"]
+  E2 --> E3["…"]
+  E3 --> F["Image<br/>nette"]
+  T["Description :<br/>« un chiffre 3 »"] -.-> E1 & E2 & E3
+```
+
+Voici une génération réalisée avec le petit modèle du TP, sur des images de 8 × 8 pixels. En haut, l'image à chaque étape ; en bas, ce que le réseau devine à partir d'elle : d'abord une forme floue, puis un « 3 » de plus en plus net.
+
+![Génération d’un chiffre 3 par débruitage : du bruit pur à l’étape 0, l’image devinée se précise d’étape en étape jusqu’au résultat.](./img/generation.png)
+
+Le hasard intervient au départ (le bruit pur) et à chaque étape (le nouveau bruit ajouté) : <Highlight>avec la même description, chaque génération donne une image différente</Highlight>. Et cette image n'existe pas dans les données d'entraînement : elle leur **ressemble**.
+
+:::info Dans les vrais générateurs d'images
+- Ils ne travaillent pas directement sur les pixels, mais sur une version **compressée** de l'image, pour aller plus vite.
+- La description est d'abord transformée en nombres par un **modèle de langue**, ce qui permet de comprendre des descriptions très variées.
+- Ils sont entraînés sur des centaines de millions d'images trouvées sur Internet, ce qui pose des questions de **droit d'auteur** : les artistes dont les œuvres ont servi à l'entraînement n'ont souvent pas donné leur accord.
+:::
+
+:::vocabulaire
+- **Bruit** : perturbation aléatoire ; une image de bruit pur a des pixels tirés au hasard.
+- **Modèle de diffusion** : modèle d'IA générative qui produit une image en partant d'un bruit et en le retirant étape par étape.
+- **Description** (en anglais *prompt*) : texte qui indique au générateur ce qu'il doit produire.
+:::
+
+### Texte et images : comparer
+
+| | Modèle de langue | Modèle de diffusion |
+| --- | --- | --- |
+| **Ce qu'il produit** | du texte | des images |
+| **Comment** | jeton par jeton, de gauche à droite | toute l'image à la fois, en retirant du bruit |
+| **Ce qu'il a appris** | les probabilités du jeton suivant | à deviner une image à partir d'une version bruitée |
+| **Où intervient le hasard** | le tirage de chaque jeton | le bruit de départ, et celui de chaque étape |
+
+:::retenir
+Les images générées sont de plus en plus réalistes. Elles permettent de fabriquer des **hypertrucages** : de fausses photos ou vidéos de personnes réelles. Le règlement européen sur l'IA impose de **signaler** les contenus générés par une IA ; avant de partager une image surprenante, il faut se demander **d'où elle vient**.
+:::
+
+## Travaux pratiques : générer du texte et des images en Python
+
+Dans un **notebook** Python, vous allez construire un modèle bigramme et le comparer à des modèles qui regardent plus loin en arrière, puis entraîner un petit **débruiteur** qui génère des images de chiffres à partir d'un bruit.
+
+:::info Fichiers du TP
+- <a href="/notebooks/snt-ia/tp-ia-generative.ipynb" download>tp-ia-generative.ipynb</a> : le notebook du TP ;
+- <a href="/notebooks/snt-ia/ia_snt.py" download>ia_snt.py</a> : le module qui contient les outils (à placer **dans le même dossier** que le notebook).
+
+Votre professeur vous indique où ouvrir le notebook (Capytale, Basthon ou Jupyter).
+:::
+
+Un aperçu de ce que permet le module :
+
+```python
+from ia_snt import *
+
+modele = bigramme(corpus("phrases"))  # le petit corpus de ce cours
+modele.suivants("le")                 # les jetons qui peuvent suivre « le »
+modele.generer(debut="le", graine=4)  # un texte généré (la graine fixe le hasard)
+
+images = charger("chiffres")          # 1 797 images de chiffres, de 8 × 8 pixels
+d = debruiteur()
+d.entrainer(images)                   # le réseau apprend à retirer le bruit
+d.generer(chiffre=3)                  # une image de « 3 », du bruit pur à l'image nette
+```
+
+:::methode Les commandes du module
+| Commande | Rôle |
+| --- | --- |
+| `texte = corpus("fable")` | un corpus : `"phrases"`, `"comptine"`, `"meteo"`, `"fable"`, `"poeme"` ou `"tout"` |
+| `decouper(texte)` | la liste des jetons d'un texte |
+| `modele = bigramme(texte)` | construire un modèle bigramme |
+| `modele = ngramme(texte, n=3)` | un modèle qui regarde les 2 mots précédents |
+| `modele.suivants("le")` | les jetons suivants possibles et leurs probabilités |
+| `modele.generer(debut="le", longueur=20, graine=1)` | générer un texte |
+| `bruiter(image, niveau=0.5)` | ajouter du bruit à une image (niveau de 0 à 1) |
+| `d = debruiteur()` puis `d.entrainer(images)` | créer et entraîner un débruiteur |
+| `d.generer(chiffre=3)` | générer une image, étape par étape |
+| `d.generer_plusieurs(chiffre=3, nombre=8)` | générer plusieurs images avec la même consigne |
+:::
+
+Déroulé du TP :
+
+1. **Les jetons** : découper un texte.
+2. **Le modèle bigramme** : retrouver le tableau de ce cours, générer des phrases, calculer leur probabilité.
+3. **Un corpus plus grand**, puis **plus de contexte** (`n = 3`, `n = 4`) : des textes plus cohérents… mais recopiés du corpus.
+4. **Votre propre corpus**.
+5. **Le débruitage** : bruiter des images, entraîner le débruiteur, débruiter avec une bonne ou une mauvaise consigne.
+6. **Générer** des images de chiffres à partir d'un bruit pur.
+7. **Juger** les images générées avec un réseau de neurones prédictif (celui du focus sur l'IA prédictive).
+
+## Récapitulatif
+
+:::retenir
+- Une IA générative **apprend ce qui est probable** dans ses données d'entraînement, puis **tire au hasard** pour produire un contenu nouveau ; la **graine** fixe ce hasard.
+- Un **modèle bigramme** est un tableau qui donne, pour chaque mot, les probabilités du mot suivant. Les grands **modèles de langue** suivent le même principe, avec un contexte bien plus long et un réseau de neurones.
+- Un texte généré est **vraisemblable**, pas forcément **vrai** : il faut le vérifier (**hallucinations**).
+- Un **modèle de diffusion** génère une image en partant d'un **bruit** qu'il retire étape par étape, guidé par une **description**.
+- Les contenus générés ressemblent à leurs données d'entraînement : ils en reproduisent les **biais**, et posent des questions de **droit d'auteur** et d'**hypertrucages**.
+:::
+
+## Exercices
+
+### Niveau 1 : Connaître
+
+<QCM
+  question="Comment un modèle bigramme choisit-il le mot suivant ?"
+  choices={[
+    { label: "Il le tire au hasard, selon les fréquences observées après le mot précédent", isCorrect: true },
+    { label: "Il choisit le mot qui rend la phrase vraie", isCorrect: false },
+    { label: "Il cherche la phrase sur Internet", isCorrect: false },
+    { label: "Il choisit toujours le même mot", isCorrect: false },
+  ]}
+  explanation="Le modèle bigramme ne connaît que les fréquences des mots qui suivent chaque mot dans son corpus. Il tire le mot suivant au hasard en respectant ces fréquences."
+  theme="serieux"
+/>
+
+<QCM
+  question="On génère deux fois un texte avec le même modèle et la même graine. Que se passe-t-il ?"
+  choices={[
+    { label: "On obtient exactement le même texte", isCorrect: true },
+    { label: "On obtient deux textes différents", isCorrect: false },
+    { label: "Le second texte est meilleur que le premier", isCorrect: false },
+  ]}
+  explanation="Le hasard de l'ordinateur est calculé à partir de la graine : même graine, mêmes tirages, donc même texte."
+  theme="serieux"
+/>
+
+<QCM
+  question="Par quoi commence la génération d'une image par un modèle de diffusion ?"
+  choices={[
+    { label: "Par une image de bruit pur, tirée au hasard", isCorrect: true },
+    { label: "Par une photo choisie dans les données d'entraînement", isCorrect: false },
+    { label: "Par une image toute blanche, coloriée pixel par pixel", isCorrect: false },
+  ]}
+  explanation="Le modèle part d'un bruit pur et le retire étape par étape, guidé par la description. Le bruit de départ étant tiré au hasard, chaque génération est différente."
+  theme="serieux"
+/>
+
+<QCM
+  question="Un agent conversationnel cite un livre qui n'existe pas. Comment l'expliquer ?"
+  choices={[
+    { label: "Le titre est vraisemblable d'après son corpus, mais le modèle ne vérifie pas qu'il est vrai", isCorrect: true },
+    { label: "Le livre a été supprimé d'Internet", isCorrect: false },
+    { label: "Le modèle a volontairement menti", isCorrect: false },
+  ]}
+  explanation="Un modèle de langue enchaîne les jetons les plus vraisemblables. Un titre de livre peut être très vraisemblable sans exister : c'est une hallucination. Il faut vérifier les sources."
+  theme="serieux"
+/>
+
+### Niveau 2 : Comprendre
+
+::::exercice Exercice : construire un modèle bigramme
+Corpus : « Il pleut. Il fait beau. Il fait froid. Le ciel est beau. »
+
+1. Découper le corpus en jetons (en minuscules, en gardant les points).
+2. Construire le tableau du modèle bigramme pour les jetons « il », « fait », « beau » et « . ».
+3. Quelle est la probabilité de générer « Il fait beau. » en partant de « il » ?
+4. Le modèle peut-il générer « Il fait froid. Le ciel est beau. » ? Et « Le ciel fait froid. » ? Justifier.
+
+:::correction
+1. `il` `pleut` `.` `il` `fait` `beau` `.` `il` `fait` `froid` `.` `le` `ciel` `est` `beau` `.`
+2. 
+   | Jeton | Jetons suivants | Probabilités |
+   | --- | --- | --- |
+   | il | pleut (1), fait (2) | 33 %, 67 % |
+   | fait | beau (1), froid (1) | 50 %, 50 % |
+   | beau | « . » (2) | 100 % |
+   | . | il (2), le (1) | 67 %, 33 % |
+3. P(fait | il) × P(beau | fait) × P(. | beau) = 2/3 × 1/2 × 1 = **1/3**, soit environ 33 %.
+4. « Il fait froid. Le ciel est beau. » : **oui**, chaque passage d'un mot au suivant existe dans le corpus (il → fait → froid → . → le → ciel → est → beau → .). « Le ciel fait froid. » : **non**, car « ciel » n'est jamais suivi de « fait » dans le corpus (seulement de « est ») : la probabilité est nulle.
+:::
+
+::::
+
+### Niveau 3 : Analyser
+
+::::exercice Exercice : une image trop belle pour être vraie
+Une image circule sur les réseaux sociaux : on y voit un homme politique connu en train de danser dans une fontaine. Elle a été générée par un modèle de diffusion, à partir de la description « [nom de l'homme politique] danse dans une fontaine, photo ».
+
+1. Pourquoi le modèle est-il capable de représenter le visage de cet homme politique ?
+2. Si on lance la génération une seconde fois avec la même description, obtient-on la même image ? Pourquoi ?
+3. Quels sont les risques de ce type d'image ? Quelles questions se poser avant de la partager ?
+4. Le règlement européen sur l'IA impose de signaler les contenus générés. Pourquoi cette mesure ne suffit-elle pas à elle seule ?
+
+:::correction
+1. Ses données d'entraînement contenaient de nombreuses photos de cet homme politique, accompagnées de descriptions contenant son nom : le modèle a appris à quoi il ressemble.
+2. **Non** (sauf si on réutilise la même graine) : le bruit de départ et les bruits ajoutés à chaque étape sont tirés au hasard ; chaque génération donne une image différente.
+3. C'est un **hypertrucage** : il peut tromper le public, nuire à la réputation de la personne, servir à manipuler une élection. Avant de partager : qui a publié l'image ? Est-elle reprise par des médias fiables ? Le décor, les mains, les textes de l'image sont-ils cohérents ? Une recherche d'image inversée donne-t-elle l'original ?
+4. Une personne malveillante peut ne pas signaler l'image, ou retirer la mention ; une capture d'écran fait disparaître les informations cachées dans le fichier. Le signalement aide, mais l'**esprit critique** de chacun reste indispensable.
+:::
+
+::::

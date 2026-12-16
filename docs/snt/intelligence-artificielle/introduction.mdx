@@ -1,0 +1,404 @@
+---
+title: Qu'est-ce que l'intelligence artificielle ?
+sidebar_label: Introduction à l'IA
+description: Ce qu'est un système d'IA, ce qui le distingue d'un programme classique, IA prédictive et IA générative, et leurs utilisations.
+sidebar_position: 1
+---
+
+import Highlight from '@site/src/components/Markdown/Highlight';
+import QCM from '@site/src/components/Entraineurs/QCM';
+
+# Qu'est-ce que l'intelligence artificielle ?
+
+:::objectifs
+- Expliquer ce qui distingue un **algorithme d'IA** d'un programme classique.
+- Décrire un **système d'IA qui agit** : capteurs, modèle, actionneurs.
+- Distinguer **IA prédictive** et **IA générative**, et classer des exemples.
+- Citer des **utilisations** de l'IA et les précautions qu'elles demandent.
+:::
+
+## Situation de départ
+
+Ce matin, avant même d'arriver au lycée, vous avez peut-être déjà croisé plusieurs intelligences artificielles :
+
+- votre téléphone s'est **déverrouillé en reconnaissant votre visage** ;
+- votre messagerie a **rangé une publicité dans les indésirables** ;
+- une application de musique vous a **proposé un morceau** qui vous a plu ;
+- un camarade a demandé à un **agent conversationnel** de lui expliquer un exercice.
+
+Ces quatre outils n'ont, en apparence, rien en commun. Pourtant, ils reposent tous sur la même idée : <Highlight>ils ont appris à partir d'exemples</Highlight> au lieu de suivre uniquement des règles écrites à la main.
+
+:::exercice Exercice (3 min)
+Citer deux autres outils du quotidien qui, selon vous, utilisent de l'intelligence artificielle. Pour chacun, dire ce qu'il reçoit (une photo, un texte, un son…) et ce qu'il produit.
+:::
+
+## Programme classique ou algorithme d'IA ?
+
+### Un programme classique suit des règles écrites par un humain
+
+Imaginons que l'on veuille repérer les messages indésirables. Avec un **programme classique**, un humain écrit lui-même les règles :
+
+- **si** le message contient « Vous avez gagné », **alors** il est indésirable ;
+- **si** le message contient plus de 5 liens, **alors** il est indésirable.
+
+```mermaid
+flowchart LR
+  R["Règles écrites<br/>par un humain"] --> P["Programme"]
+  D["Un message"] --> P
+  P --> S["Indésirable<br/>ou non"]
+```
+
+Le problème : il faut **tout prévoir**. Les fraudeurs changent de formule (« Vous êtes l'heureux gagnant »), et il faudrait réécrire les règles sans arrêt. Pour certaines tâches, comme reconnaître un chat sur une photo, personne ne sait même écrire les règles !
+
+### Un algorithme d'IA apprend ses réglages à partir d'exemples
+
+Avec un **algorithme d'IA**, on ne donne pas les règles : on donne des **exemples** dont on connaît déjà la bonne réponse (des milliers de messages, chacun marqué « indésirable » ou « normal »). L'algorithme cherche lui-même les réglages qui lui permettent de retrouver ces réponses. Ces réglages, appelés **paramètres**, forment le **modèle**.
+
+On utilise ensuite le modèle sur des **données nouvelles**, qu'il n'a jamais vues :
+
+```mermaid
+flowchart LR
+  subgraph apprentissage["1. Apprentissage"]
+    direction LR
+    E["Exemples avec<br/>leur bonne réponse"] --> A["Algorithme<br/>d'apprentissage"]
+  end
+  A --> M[("Modèle :<br/>paramètres appris")]
+  subgraph utilisation["2. Utilisation"]
+    direction LR
+    N["Donnée nouvelle"] --> M
+    M --> P["Prédiction"]
+  end
+```
+
+:::vocabulaire
+- **Algorithme d'IA** : algorithme dont les paramètres sont **appris à partir de données** plutôt qu'écrits par un humain.
+- **Paramètres** : les réglages du modèle (des nombres), fixés pendant l'apprentissage.
+- **Modèle** : l'ensemble des paramètres appris ; c'est lui qui fait les prédictions.
+- **Apprentissage** (ou entraînement) : l'étape où l'algorithme ajuste les paramètres à partir des exemples.
+- **Données d'entraînement** : les exemples utilisés pendant l'apprentissage.
+:::
+
+:::retenir
+- Dans un programme classique, <Highlight>l'humain écrit les règles</Highlight>.
+- Dans un algorithme d'IA, <Highlight>l'humain fournit des exemples</Highlight>, et les paramètres sont appris à partir de ces exemples.
+- Une fois l'apprentissage terminé, les paramètres **ne changent plus** : le modèle s'utilise tel quel.
+:::
+
+:::info Un peu d'histoire
+Le terme « intelligence artificielle » apparaît en 1956, lors d'une conférence de chercheurs à Dartmouth, aux États-Unis. L'IA a connu depuis des périodes d'enthousiasme et de déception. Elle s'est répandue dans les années 2010, grâce à l'énorme quantité de données disponibles sur Internet et à des ordinateurs plus puissants.
+:::
+
+::::exercice Exercice (5 min)
+Pour chaque tâche, dire s'il vaut mieux **écrire des règles** (programme classique) ou **apprendre à partir d'exemples** (algorithme d'IA). Justifier.
+
+1. Calculer le prix total d'un panier sur un site marchand.
+2. Reconnaître l'espèce d'un oiseau sur une photo.
+3. Vérifier qu'un mot de passe contient au moins 12 caractères.
+4. Transformer une phrase prononcée à voix haute en texte écrit.
+
+:::correction
+1. **Règles** : le calcul (somme des prix × quantités) est parfaitement connu.
+2. **Exemples** : personne ne sait écrire les règles qui distinguent toutes les espèces ; on montre des milliers de photos étiquetées.
+3. **Règles** : il suffit de compter les caractères.
+4. **Exemples** : chaque voix, chaque accent est différent ; le système apprend à partir d'enregistrements dont on connaît le texte.
+:::
+
+::::
+
+## Un système d'IA qui agit
+
+Le modèle seul ne fait que calculer. Pour qu'une IA agisse dans le monde réel, on l'intègre dans un **système** : comme dans la **chaîne d'information** étudiée en technologie au collège, des **capteurs** fournissent l'entrée du modèle, et sa sortie commande des **actionneurs**.
+
+Exemple : un aspirateur robot qui évite les obstacles.
+
+```mermaid
+flowchart LR
+  C["Capteurs<br/>caméra, capteur de choc"] -->|données| M["Modèle d'IA<br/>obstacle devant ?"]
+  M -->|décision| A["Actionneurs<br/>roues, brosses"]
+  A -.->|le robot bouge :<br/>de nouvelles mesures arrivent| C
+```
+
+:::vocabulaire
+- **Système d'IA** : système (logiciel, machine, robot…) qui utilise un modèle d'IA pour produire des prédictions, des contenus ou des décisions.
+- **Capteur** : dispositif qui mesure une grandeur du monde réel (caméra, micro, thermomètre…).
+- **Actionneur** : dispositif qui agit sur le monde réel (moteur, haut-parleur, écran, frein…).
+:::
+
+::::exercice Exercice (4 min)
+Une voiture récente possède un **freinage d'urgence automatique** : si un piéton surgit devant elle, elle freine seule.
+
+1. Citer un capteur et un actionneur de ce système.
+2. Que doit « prédire » le modèle à partir des données des capteurs ?
+3. Recopier et compléter le schéma : `Capteur → Modèle → Actionneur`.
+
+:::correction
+1. Capteurs : caméra, radar. Actionneur : les freins (on peut aussi citer un signal sonore pour le conducteur).
+2. Le modèle prédit s'il y a **un piéton (ou un obstacle) sur la trajectoire** ou non.
+3. `Caméra, radar → Modèle « piéton devant ? » → Freins`.
+:::
+
+::::
+
+## Deux grandes familles d'IA
+
+Selon ce qu'ils produisent, on distingue deux grandes familles de systèmes d'IA.
+
+```mermaid
+flowchart TB
+  IA["Systèmes d'IA"] --> PRED["IA prédictive<br/>prédit une réponse"]
+  IA --> GEN["IA générative<br/>produit un contenu nouveau"]
+  PRED --> P1["Ce message est-il indésirable ?"]
+  PRED --> P2["Quel temps fera-t-il demain ?"]
+  GEN --> G1["Rédiger un texte"]
+  GEN --> G2["Créer une image"]
+```
+
+### L'IA prédictive : prédire une réponse
+
+Une **IA prédictive** reçoit une donnée et **prédit une réponse** à son sujet :
+
+- soit une **catégorie** parmi quelques possibilités : « indésirable » ou « normal », « chat » ou « chien ». On parle alors de **classifieur** ;
+- soit un **nombre** : la température de demain, le temps de trajet, le prix d'un appartement.
+
+Pour apprendre, elle utilise des exemples **étiquetés** : chaque exemple est décrit par des **caractéristiques** (la masse et la taille d'un animal, par exemple) et porte une **étiquette**, la bonne réponse (« chien »). C'est l'**apprentissage supervisé** : comme un élève qui s'entraîne avec la correction.
+
+:::retenir
+Une IA prédictive <Highlight>répond à une question précise</Highlight> sur une donnée : elle classe ou elle estime. Ses réponses possibles sont connues à l'avance.
+:::
+
+### L'IA générative : produire un contenu nouveau
+
+Une **IA générative** produit un **contenu nouveau** : un texte, une image, une musique, une voix, une vidéo… Ce contenu n'existait pas avant, mais il **ressemble** aux données qui ont servi à l'entraîner.
+
+Les plus connues sont les **agents conversationnels** (ChatGPT, Le Chat, Gemini…), qui reposent sur un **modèle de langue**. Leur principe est étonnamment simple : à partir du début d'un texte, le modèle calcule quels **jetons** (des mots ou des morceaux de mots) sont les plus vraisemblables pour continuer, en tire un, l'ajoute au texte, et recommence.
+
+```mermaid
+flowchart LR
+  T["Le chat"] --> Q{"Jeton suivant ?"}
+  Q -->|50 %| J1["dort"]
+  Q -->|30 %| J2["mange"]
+  Q -->|20 %| J3["miaule"]
+  J1 --> R["Le chat dort"]
+  R --> Q2{"Jeton suivant ?"}
+```
+
+C'est pour cela qu'une IA générative peut produire un texte qui **semble juste** sans l'être : elle choisit ce qui est **vraisemblable**, pas ce qui est **vrai**.
+
+:::vocabulaire
+- **IA prédictive** : IA qui prédit une réponse (une catégorie ou un nombre) à partir d'une donnée.
+- **IA générative** : IA qui produit un contenu nouveau (texte, image, son…) qui ressemble à ses données d'entraînement.
+- **Classifieur** : IA prédictive qui range chaque donnée dans une catégorie (une **classe**).
+- **Modèle de langue** : modèle d'IA générative qui produit du texte, jeton par jeton.
+- **Agent conversationnel** : programme qui dialogue avec l'utilisateur, souvent grâce à un modèle de langue.
+- **Jeton** : unité de texte manipulée par un modèle de langue (un mot ou un morceau de mot).
+:::
+
+| | IA prédictive | IA générative |
+| --- | --- | --- |
+| **Ce qu'elle produit** | une réponse parmi des possibilités connues, ou un nombre | un contenu nouveau : texte, image, son… |
+| **Exemple** | « Cette photo montre un chat. » | « Voici un poème sur un chat. » |
+| **Peut-on vérifier ?** | oui, si on connaît la bonne réponse | pas toujours : il n'y a pas « une » bonne réponse |
+
+:::info D'autres façons d'apprendre
+L'apprentissage avec des exemples étiquetés (**supervisé**) n'est pas le seul. En apprentissage **non supervisé**, l'algorithme cherche seul des groupes dans des données sans étiquette (par exemple des clients aux habitudes proches). En apprentissage **par renforcement**, il apprend par essais et erreurs, en recevant des « récompenses » (c'est ainsi que des IA apprennent à jouer aux échecs ou au go).
+:::
+
+::::exercice Exercice (5 min)
+Pour chaque système, dire s'il s'agit d'**IA prédictive** ou d'**IA générative**.
+
+1. Une application qui reconnaît une plante à partir d'une photo de ses feuilles.
+2. Un outil qui crée une illustration à partir de la phrase « un dragon qui lit un livre ».
+3. Un site qui estime le prix de revente d'un vélo d'occasion.
+4. Un agent conversationnel qui rédige un résumé d'un chapitre.
+5. Une banque qui bloque un paiement jugé suspect.
+
+:::correction
+1. **Prédictive** : elle classe la photo parmi des espèces connues.
+2. **Générative** : elle produit une image qui n'existait pas.
+3. **Prédictive** : elle estime un nombre (un prix).
+4. **Générative** : elle produit un texte nouveau.
+5. **Prédictive** : elle classe le paiement en « normal » ou « suspect ».
+:::
+
+::::
+
+## Comment fabrique-t-on une IA ?
+
+Fabriquer un système d'IA, ce n'est pas seulement « lancer un programme » : c'est une suite d'étapes, et à chacune, des humains font des **choix**.
+
+```mermaid
+flowchart LR
+  A["1. Collecter<br/>des données"] --> B["2. Étiqueter<br/>les exemples"]
+  B --> C["3. Entraîner<br/>le modèle"]
+  C --> D["4. Tester sur<br/>des données nouvelles"]
+  D --> E["5. Utiliser<br/>le système"]
+  D -.->|trop d'erreurs| A
+```
+
+Les données sont partagées en deux : les **données d'entraînement**, pour apprendre, et les **données de test**, mises de côté pour vérifier le modèle sur des exemples qu'il n'a **jamais vus**. C'est comme une évaluation : réussir les exercices déjà corrigés en classe ne prouve pas qu'on sait faire un exercice nouveau.
+
+:::retenir
+<Highlight>Une IA n'est jamais meilleure que ses données.</Highlight>
+
+- Si des situations sont **mal représentées** dans les données d'entraînement, le modèle se trompera plus souvent dans ces situations : c'est un **biais**.
+- Un modèle ne connaît rien de ce qui s'est passé **après** la collecte de ses données : c'est sa **date de coupure**.
+- La **fiabilité** d'un système se mesure sur des cas dont on connaît la réponse : elle n'est jamais de 100 %.
+:::
+
+:::vocabulaire
+- **Données de test** : exemples mis de côté pendant l'apprentissage, pour mesurer la fiabilité du modèle sur des données nouvelles.
+- **Fiabilité** : capacité d'un système à donner la bonne réponse, mesurée sur des cas dont on connaît la réponse.
+- **Biais** : erreurs plus fréquentes pour certaines situations ou certains groupes, souvent parce qu'ils sont mal représentés dans les données d'entraînement.
+- **Date de coupure** : date à laquelle s'arrêtent les données d'entraînement d'un modèle.
+:::
+
+:::tip Pour aller plus loin
+Deux cours « focus » détaillent le fonctionnement de chaque famille, avec des activités interactives et un TP en Python :
+
+- [Focus : l'IA prédictive](./focus-ia-predictive.mdx) : apprentissage automatique, neurone artificiel, réseau de neurones, arbre de décision, biais ;
+- [Focus : l'IA générative](./focus-ia-generative.mdx) : générer du texte avec un modèle bigramme, générer des images par débruitage.
+:::
+
+## Les utilisations de l'IA
+
+L'IA est aujourd'hui présente dans presque tous les domaines. Pour chaque utilisation, on peut se demander : **que reçoit le système ? que produit-il ? de quelle famille est-il ?**
+
+| Domaine | Utilisation | Entrée | Sortie | Famille |
+| --- | --- | --- | --- | --- |
+| Communication | Filtre des messages indésirables | un message | indésirable ou non | prédictive |
+| Communication | Traduction automatique | un texte | le texte traduit | générative |
+| Santé | Aide au repérage d'anomalies sur des radiographies | une image médicale | « anomalie probable » ou non | prédictive |
+| Transports | Freinage d'urgence automatique | images de la caméra | piéton devant ou non | prédictive |
+| Banque | Détection des paiements frauduleux | un paiement | suspect ou non | prédictive |
+| Loisirs | Recommandation de vidéos ou de musique | ce que vous avez écouté ou regardé | les contenus qui devraient vous plaire | prédictive |
+| Sécurité | Déverrouillage par reconnaissance du visage | une photo du visage | propriétaire ou non | prédictive |
+| Études, travail | Agent conversationnel | une question | une réponse rédigée | générative |
+| Création | Génération d'images | une description | une image | générative |
+
+### Des précautions à prendre
+
+Ces utilisations rendent de grands services, mais elles demandent de la vigilance :
+
+- **Les erreurs** : aucune IA n'est fiable à 100 %. Une erreur n'a pas les mêmes conséquences quand elle range une publicité dans les indésirables ou quand elle concerne une décision médicale. C'est pourquoi, dans les domaines sensibles, <Highlight>la décision finale revient à un humain</Highlight> (le médecin, par exemple).
+- **Les biais** : un système de reconnaissance de visages entraîné surtout sur certains visages se trompe plus souvent sur les autres. Quand il sert à **identifier ou surveiller des personnes**, ces erreurs peuvent avoir des conséquences graves.
+- **Les contenus trompeurs** : une IA générative peut inventer une information fausse mais vraisemblable. Elle permet aussi de fabriquer des **hypertrucages** : de fausses vidéos ou de faux enregistrements très réalistes d'une personne. Il faut donc juger la **crédibilité** d'un contenu : qui l'a publié ? peut-on le vérifier ailleurs ?
+- **Les données personnelles** : ce que l'on écrit à un agent conversationnel est envoyé à l'entreprise qui le fournit. Il ne faut y confier que les informations **strictement nécessaires**.
+
+:::info Des règles pour encadrer l'IA
+L'Union européenne a adopté en 2024 un **règlement sur l'intelligence artificielle** (en anglais *AI Act*). Il fixe des obligations aux entreprises qui conçoivent ou utilisent des systèmes d'IA, d'autant plus strictes que l'usage présente des risques pour les personnes. À l'école aussi, l'usage de l'IA est encadré : quand un travail a été réalisé avec l'aide d'une IA, on le signale dans une **déclaration d'usage de l'IA**.
+:::
+
+:::vocabulaire
+- **Hypertrucage** (en anglais *deepfake*) : image, vidéo ou enregistrement sonore fabriqué par une IA pour faire croire qu'une personne a dit ou fait quelque chose.
+- **Crédibilité** : confiance que l'on peut accorder à un contenu, d'après sa source et les vérifications possibles.
+:::
+
+::::exercice Exercice (8 min) : à vous de juger
+Pour chacune des utilisations suivantes, donner **un avantage**, **un risque**, et dire si une **erreur** du système serait grave.
+
+1. Une application qui propose automatiquement la suite de vos messages.
+2. Des caméras qui reconnaissent automatiquement les visages dans une gare.
+3. Un agent conversationnel utilisé pour réviser un contrôle.
+
+:::correction
+Réponses possibles (d'autres sont acceptables si elles sont justifiées) :
+
+1. **Avantage** : gain de temps. **Risque** : envoyer un message qu'on n'a pas vraiment écrit. **Erreur** : peu grave, si on relit avant d'envoyer.
+2. **Avantage** : retrouver une personne recherchée. **Risques** : surveillance de tous les voyageurs, erreurs plus fréquentes pour certains groupes (biais). **Erreur** : grave, une personne pourrait être arrêtée à tort.
+3. **Avantage** : des explications à toute heure, adaptées à ses questions. **Risques** : une réponse fausse mais convaincante, ou faire faire le travail au lieu d'apprendre. **Erreur** : moyenne ; il faut vérifier avec le cours.
+:::
+
+::::
+
+## Récapitulatif
+
+:::retenir
+- Un **algorithme d'IA** apprend ses **paramètres** à partir de **données** au lieu de suivre des règles écrites par un humain ; ces paramètres forment le **modèle**.
+- Un **système d'IA qui agit** relie des **capteurs**, un **modèle** et des **actionneurs**.
+- L'**IA prédictive** prédit une réponse (une catégorie ou un nombre) ; l'**IA générative** produit un contenu nouveau (texte, image, son…).
+- Une IA dépend de ses **données d'entraînement** : elle peut avoir des **biais**, elle a une **date de coupure**, et sa **fiabilité** n'est jamais de 100 %.
+- Ses utilisations sont nombreuses ; elles demandent de vérifier les contenus, de protéger ses données personnelles, et de laisser à un humain les décisions importantes.
+:::
+
+## Exercices
+
+### Niveau 1 : Connaître
+
+<QCM
+  question="Qu'est-ce qui distingue un algorithme d'IA d'un programme classique ?"
+  choices={[
+    { label: "Ses paramètres sont appris à partir de données", isCorrect: true },
+    { label: "Il est écrit dans un langage de programmation spécial", isCorrect: false },
+    { label: "Il fonctionne sans ordinateur", isCorrect: false },
+    { label: "Il ne fait jamais d'erreur", isCorrect: false },
+  ]}
+  explanation="Dans un programme classique, un humain écrit les règles. Un algorithme d'IA ajuste lui-même ses paramètres à partir d'exemples : c'est l'apprentissage."
+  theme="serieux"
+/>
+
+<QCM
+  question="Une application reconnaît une race de chien sur une photo. C'est :"
+  choices={[
+    { label: "une IA prédictive", isCorrect: true },
+    { label: "une IA générative", isCorrect: false },
+    { label: "un programme classique", isCorrect: false },
+  ]}
+  explanation="Elle range la photo dans une catégorie parmi des races connues à l'avance : elle prédit une réponse, c'est une IA prédictive (un classifieur)."
+  theme="serieux"
+/>
+
+<QCM
+  question="À quoi servent les données de test ?"
+  choices={[
+    { label: "À vérifier le modèle sur des exemples qu'il n'a jamais vus", isCorrect: true },
+    { label: "À entraîner le modèle plus longtemps", isCorrect: false },
+    { label: "À corriger les fautes d'orthographe des données", isCorrect: false },
+  ]}
+  explanation="Les données de test sont mises de côté pendant l'apprentissage. Elles permettent de mesurer la fiabilité du modèle sur des données nouvelles, comme une évaluation."
+  theme="serieux"
+/>
+
+<QCM
+  question="Un agent conversationnel donne une réponse fausse mais très bien rédigée. Pourquoi est-ce possible ?"
+  choices={[
+    { label: "Il choisit les jetons les plus vraisemblables, pas forcément les plus vrais", isCorrect: true },
+    { label: "Il a été programmé pour mentir", isCorrect: false },
+    { label: "Il recopie toujours un site Internet au hasard", isCorrect: false },
+  ]}
+  explanation="Un modèle de langue génère le texte jeton par jeton, en choisissant ce qui est vraisemblable d'après ses données d'entraînement. Un texte vraisemblable n'est pas forcément exact : il faut vérifier."
+  theme="serieux"
+/>
+
+### Niveau 2 : Comprendre
+
+::::exercice Exercice : la porte du garage
+Un système ouvre automatiquement la porte d'un garage quand il **reconnaît la plaque d'immatriculation** de la voiture du propriétaire.
+
+1. Est-ce une IA prédictive ou générative ? Justifier.
+2. Dessiner la chaîne capteur → modèle → actionneur de ce système.
+3. Quelles données faut-il pour entraîner le modèle ?
+
+:::correction
+1. **Prédictive** : le système répond à une question précise, « est-ce la plaque du propriétaire ? », par oui ou non.
+2. `Caméra → Modèle « plaque du propriétaire ? » → Moteur de la porte`.
+3. Des photos de plaques d'immatriculation, chacune **étiquetée** avec les caractères qu'elle contient (et des photos prises de jour, de nuit, sous la pluie… pour que le modèle ne se trompe pas dans ces situations).
+:::
+
+::::
+
+### Niveau 3 : Analyser
+
+::::exercice Exercice : un biais
+Une entreprise entraîne un modèle à reconnaître les fruits mûrs à partir de photos. Ses données d'entraînement contiennent 9 000 pommes rouges et seulement 100 pommes vertes.
+
+1. Pour quelles pommes le modèle risque-t-il de se tromper le plus souvent ? Pourquoi ?
+2. Comment l'entreprise pourrait-elle s'en rendre compte avant de vendre son système ?
+3. Proposer une solution.
+
+:::correction
+1. Pour les **pommes vertes** : elles sont mal représentées dans les données d'entraînement. Le modèle a pu apprendre que « mûre = rouge », ce qui est faux pour une pomme verte. C'est un **biais**.
+2. En testant le modèle sur des **données de test** qui contiennent assez de pommes vertes, et en comparant le taux de réussite **groupe par groupe** (pommes rouges / pommes vertes).
+3. Ajouter beaucoup plus de photos de pommes vertes **étiquetées** aux données d'entraînement, puis entraîner et tester à nouveau.
+:::
+
+::::

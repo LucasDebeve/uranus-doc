@@ -98,6 +98,16 @@ Un jeton est un mot (« l' » et « herbe » sont séparés) ou un signe de fin 
 
 Les données sont inventées et toujours identiques (tirées avec une graine fixe) : les résultats d'une classe se comparent. `<TableauErreurs comptage={{vraisPositifs: 12, fauxNegatifs: 3, fauxPositifs: 1, vraisNegatifs: 14}} classes={{positif: 'Chien', negatif: 'Chat'}} />` (dans `commun/`) affiche seul un tableau croisé des erreurs, par exemple pour une correction. Démonstration : page non listée `docs/snt/ia-predictive.mdx`.
 
+### Travaux pratiques en Python (notebooks)
+
+Les cours « focus » (`docs/snt/intelligence-artificielle/`) proposent en téléchargement deux notebooks et le module qu'ils utilisent, servis tels quels depuis `static/notebooks/snt-ia/` :
+
+- `ia_snt.py` : module en français qui simplifie scikit-learn (`charger`, `neurone`, `arbre`, `reseau`, `bigramme`, `ngramme`, `debruiteur`…, liste complète avec `aide()`). Il ne demande que numpy, matplotlib et scikit-learn : il fonctionne dans Jupyter, Capytale et Basthon. Ses jeux `animaux`, `fruits` et `messages` sont **identiques** à ceux des outils du site (même générateur pseudo-aléatoire, mêmes graines) ; le jeu `chiffres` est celui de scikit-learn (1 797 images de 8 × 8 pixels, sans téléchargement).
+- `tp-ia-predictive.ipynb` : neurone réglé à la main puis appris, arbres de décision, biais (pommes vertes), réseau de neurones sur les chiffres, surapprentissage, chiffre dessiné par l'élève.
+- `tp-ia-generative.ipynb` : modèles bigramme et n-gramme, puis génération d'images de chiffres par débruitage (un petit modèle de diffusion, entraîné en quelques secondes).
+
+Les notebooks sont livrés sans sorties : les élèves les exécutent. Pour les modifier, les ouvrir dans Jupyter ; ne pas laisser de dossier `__pycache__` dans `static/` (il est ignoré par git, mais serait publié par un build local).
+
 ## Fiches de révision
 
 Un fichier `fiche.mdx` contenant `<FicheRevision />` dans le dossier d'un chapitre affiche automatiquement tous les encadrés `:::retenir` et `:::vocabulaire` des pages de ce dossier (exemple : `docs/nsi/premiere/representation-donnees/fiche.mdx`).

@@ -39,6 +39,7 @@
     "@mdx-js/react": "^3.1.0",
     "canvas-confetti": "^1.9.3",
     "clsx": "^2.1.1",
+    "d3-transition": "3.0.2",
     "docusaurus-plugin-image-zoom": "^3.0.1",
     "katex": "^0.16.21",
     "prism-react-renderer": "^2.4.1",

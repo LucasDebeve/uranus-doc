@@ -248,6 +248,9 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
+      d3-transition:
+        specifier: 3.0.2
+        version: 3.0.2(d3-selection@3.0.1)
       docusaurus-plugin-image-zoom:
         specifier: ^3.0.1
         version: 3.0.1(@docusaurus/theme-classic@3.10.2(@types/react@19.1.13)(acorn@8.19.2)(csso@5.0.5)(debug@4.4.0(supports-color@8.1.1))(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(supports-color@8.1.1)(typescript@5.6.3))

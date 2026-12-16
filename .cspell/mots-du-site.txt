@@ -21,3 +21,14 @@ prenom
 # Intelligence artificielle
 bigramme
 bigrammes
+classifieur
+classifieurs
+surapprentissage
+débruitage
+débruiter
+débruiteur
+rebruite
+rebruiter
+Capytale
+Basthon
+scikit
